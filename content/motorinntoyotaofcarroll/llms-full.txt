@@ -55,7 +55,7 @@ Stable facts verified 2026-08-02T13:30:00-05:00. Generated from source/sites.jso
 
 ## Publication checks still requiring DealerOn
 
-- Resolve whether 712-513-1061 or 712-513-1075 is the permanent canonical Toyota sales number; older group and OEM pages also expose other Toyota numbers.
+- None for phone numbers: 712-792-5000 is the main line for every department.
 
 ## Canonical human resources
 

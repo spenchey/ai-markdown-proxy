@@ -2,7 +2,7 @@
   "files": [
     {
       "file": "llms.txt",
-      "sha256": "2e43a7f707e21d8259d7e9d2c18410883b1d9fb2a15497da57f7a3d32bef3f8d",
+      "sha256": "0dcdfc2e5e7a220a7b275249ad5f7aae98cc34a10831161d47470c087765d48d",
       "site": "motorinnautogroup"
     },
     {
@@ -12,17 +12,17 @@
     },
     {
       "file": "dealership.md",
-      "sha256": "f67462804748bf5ddc3fade9953d28f177cd593af812357e3a012dd53c139c18",
+      "sha256": "8f23b52953f7ab7a8d826765c032b062036845818d343eaf1db34b6189193af8",
       "site": "motorinnautogroup"
     },
     {
       "file": "contact-hours.md",
-      "sha256": "129f392881d015d6691b6bc63442cb7fa0db711079fc594e61f3f94c54a4d3ef",
+      "sha256": "d8cecfa85703a26f83917161c72555bfdcf69d40818f65076a07335469a9d4f2",
       "site": "motorinnautogroup"
     },
     {
       "file": "service.md",
-      "sha256": "03ce8131c3ee39af936670a29087a779711b17d4228e5e8bb3fa8811994ee3f6",
+      "sha256": "f52c6a027fc8be52f9d071e4f4f949c070a2644213c751024be65a9698280555",
       "site": "motorinnautogroup"
     },
     {
@@ -37,7 +37,7 @@
     },
     {
       "file": "llms.txt",
-      "sha256": "cd28aba0adafac363182d40cd87722ec4f0c0a3a5a65e30268bcb57955b29cfd",
+      "sha256": "c5873334b8a2bb21f2d0917be8c7878f22d86bed866b74bc8ce10546e73c9ee0",
       "site": "motorinnofcarroll"
     },
     {
@@ -47,17 +47,17 @@
     },
     {
       "file": "dealership.md",
-      "sha256": "19e797c0168460152e24b8afff55584619b0af4c76a5aeec703994618d19cce8",
+      "sha256": "165598ca69b3b365b2ce91410286fb85671565fbcf5c34749bf15a8500f7a3fb",
       "site": "motorinnofcarroll"
     },
     {
       "file": "contact-hours.md",
-      "sha256": "92f31729f03a4603d0597ab19388d2db1f2eaced8a307d9862651d5cea1d6422",
+      "sha256": "23f9fe7f394bea2e2a4af1b718c4f4e731f97b829fd0f7fa25a6e6efec13f86b",
       "site": "motorinnofcarroll"
     },
     {
       "file": "service.md",
-      "sha256": "ba0d82899bac367dfeea4d0f36c5938ce088f9d324b188b07bc2c3f04a54466c",
+      "sha256": "bca238ea92868da6f02e59d3d24842a71361904301c3601f1839060b28e5d6c4",
       "site": "motorinnofcarroll"
     },
     {
@@ -72,27 +72,27 @@
     },
     {
       "file": "llms.txt",
-      "sha256": "d16f9d5f07252bd82afca66bcfad0a348487ea1188a890df5cde190fcc5209ca",
+      "sha256": "1451c15c02c87c0ab9bd270366d82ab61179f226da43446cf2446a92418b73bd",
       "site": "motorinntoyotaofcarroll"
     },
     {
       "file": "llms-full.txt",
-      "sha256": "29ecd7669f3b2db56bcac6556f11de3685d7b94d3a7b53c53842e9d5006c622e",
+      "sha256": "d1a21abcc40111edde5e450caa4f7fc1612a19be6893415a5868aab6148cb328",
       "site": "motorinntoyotaofcarroll"
     },
     {
       "file": "dealership.md",
-      "sha256": "31618110db29244beee911262382ef64714c8459d3138d6002e68e360824a6d4",
+      "sha256": "ec0f1b257173b2848e2088f2a38ceba3989d61da452056b53f5d9f3c3ab6042b",
       "site": "motorinntoyotaofcarroll"
     },
     {
       "file": "contact-hours.md",
-      "sha256": "6cb735c07e1cea14be53949d8e9b09c37473555ca78e9c2e874260c52b6e11d1",
+      "sha256": "1e9f33f8178036a335e59c979050f33dd6e23a27878d9566658652568fa271af",
       "site": "motorinntoyotaofcarroll"
     },
     {
       "file": "service.md",
-      "sha256": "7ad2ea93c60860a6c9177b5d3fa309429d15699d7696dd5a824a3a0ba68473b6",
+      "sha256": "5d2f494677d3e8b9a4a4702594f10cbf8a47e9ac62ca0154079ab93a4ea836fb",
       "site": "motorinntoyotaofcarroll"
     },
     {
@@ -106,7 +106,7 @@
       "site": "motorinntoyotaofcarroll"
     }
   ],
-  "generatedAt": "2026-08-31T14:10:41Z",
+  "generatedAt": "2026-12-01T01:46:46Z",
   "schema": "motorinn.aiReadableContentManifest.v1",
   "sourcePackage": "dealeron-ai-readability-2026-08-02+agent-access-v1"
 }
