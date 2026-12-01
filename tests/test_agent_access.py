@@ -316,14 +316,15 @@ class AgentAccessTests(unittest.TestCase):
         self.assertEqual(cannot_override.get_json()["site"]["key"], "motorinnchevy")
         self.assertEqual([vehicle["make"] for vehicle in cannot_override.get_json()["vehicles"]], ["CHEVROLET"])
 
-    def test_locations_preserve_toyota_phone_ambiguity(self) -> None:
-        response = self.client.get("/api/v1/locations", headers={"Host": "ai.motorinntoyotaofcarroll.com"})
-        contacts = {item["department"]: item for item in response.get_json()["locations"][0]["contacts"]}
+    def test_locations_use_the_main_line_for_every_department(self) -> None:
+        for host in ("ai.motorinnautogroup.com", "ai.motorinnofcarroll.com", "ai.motorinntoyotaofcarroll.com"):
+            response = self.client.get("/api/v1/locations", headers={"Host": host})
+            contacts = {item["department"]: item for item in response.get_json()["locations"][0]["contacts"]}
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(contacts["sales"]["status"], "unresolved")
-        self.assertIsNone(contacts["sales"]["number"])
-        self.assertEqual(contacts["service"]["number"], "712-513-1068")
+            self.assertEqual(response.status_code, 200)
+            for department in ("sales", "service", "parts"):
+                self.assertEqual(contacts[department]["status"], "canonical", (host, department))
+                self.assertEqual(contacts[department]["number"], "712-792-5000", (host, department))
 
     def test_location_api_keeps_brand_context_but_returns_one_carroll_location(self) -> None:
         responses = [

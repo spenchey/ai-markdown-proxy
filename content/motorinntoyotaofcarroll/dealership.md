@@ -10,7 +10,7 @@ Last verified: 2026-08-02T13:30:00-05:00
 - Site role: Toyota dealership website in Carroll, Iowa
 - OEM brands represented on this property: Toyota
 - Address: 1526 Le Clark Road, Carroll, IA 51401
-- History: Part of Motor Inn Auto Group.
+- History: Part of Motor Inn Auto Group, locally family owned since 1937.
 - Canonical website: https://www.motorinntoyotaofcarroll.com/
 
 ## Aliases and relationships
@@ -19,12 +19,11 @@ Last verified: 2026-08-02T13:30:00-05:00
 
 ## Public phone details
 
-- Sales shown in desktop header and footer: 712-513-1061
-- Sales call CTA shown elsewhere on the current site: 712-513-1075
-- Service: 712-513-1068
-- Parts: 712-513-1035
+- Main line for sales: 712-792-5000
+- Main line for service: 712-792-5000
+- Main line for parts: 712-792-5000
 
-Phone-source note: DealerOn currently renders two Toyota sales/call numbers. Identify the permanent canonical sales number and label or exclude the dynamic tracking number before publication.
+Phone-source note: 712-792-5000 is Motor Inn's main line for every department. Other numbers that appear on DealerOn pages are call-tracking lines; use the main line.
 
 ## Authoritative human sources
 

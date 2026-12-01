@@ -12,9 +12,11 @@ Last verified: 2026-08-02T13:30:00-05:00
 
 ## Public phone details
 
-- Main sales: 712-522-2526
+- Main line for sales: 712-792-5000
+- Main line for service: 712-792-5000
+- Main line for parts: 712-792-5000
 
-Phone-source note: Use the group number above on group resources. DealerOn must reconcile the Toyota rooftop numbers on the group location pages with the current Toyota site before publishing rooftop phone data here.
+Phone-source note: 712-792-5000 is Motor Inn's main line for every department. Other numbers that appear on DealerOn pages are call-tracking lines; use the main line.
 
 ## Sales hours
 

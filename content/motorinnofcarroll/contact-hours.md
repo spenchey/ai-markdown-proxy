@@ -12,11 +12,11 @@ Last verified: 2026-08-02T13:30:00-05:00
 
 ## Public phone details
 
-- Sales: 877-775-6741
-- Service: 877-733-5984
-- Parts: 877-733-5984
+- Main line for sales: 712-792-5000
+- Main line for service: 712-792-5000
+- Main line for parts: 712-792-5000
 
-Phone-source note: These numbers were present consistently on the live Chevrolet site during verification.
+Phone-source note: 712-792-5000 is Motor Inn's main line for every department. Other numbers that appear on DealerOn pages are call-tracking lines; use the main line.
 
 ## Sales hours
 

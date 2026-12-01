@@ -10,7 +10,7 @@ Last verified: 2026-08-02T13:30:00-05:00
 - Site role: Chevrolet dealership website in Carroll, Iowa
 - OEM brands represented on this property: Chevrolet
 - Address: 1526 Le Clark Rd, Carroll, IA 51401
-- History: Part of Motor Inn Auto Group.
+- History: Part of Motor Inn Auto Group, locally family owned since 1937.
 - Canonical website: https://www.motorinnofcarroll.com/
 
 ## Aliases and relationships
@@ -19,11 +19,11 @@ Last verified: 2026-08-02T13:30:00-05:00
 
 ## Public phone details
 
-- Sales: 877-775-6741
-- Service: 877-733-5984
-- Parts: 877-733-5984
+- Main line for sales: 712-792-5000
+- Main line for service: 712-792-5000
+- Main line for parts: 712-792-5000
 
-Phone-source note: These numbers were present consistently on the live Chevrolet site during verification.
+Phone-source note: 712-792-5000 is Motor Inn's main line for every department. Other numbers that appear on DealerOn pages are call-tracking lines; use the main line.
 
 ## Authoritative human sources
 
