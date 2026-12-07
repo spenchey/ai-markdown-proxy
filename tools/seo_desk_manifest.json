@@ -104,6 +104,61 @@
     "motorinntoyota"
    ],
    "audience_query": "Where to buy winter tires near carroll iowa?"
+  },
+  {
+   "slug": "car-dealer-near-fort-dodge-iowa",
+   "folder": "car-dealer-near-fort-dodge-iowa",
+   "root": "towns",
+   "batch": "01b",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Fort Dodge, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-panora-iowa",
+   "folder": "car-dealer-near-panora-iowa",
+   "root": "towns",
+   "batch": "01b",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Panora, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-sac-city-iowa",
+   "folder": "car-dealer-near-sac-city-iowa",
+   "root": "towns",
+   "batch": "01b",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Sac City, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-manning-iowa",
+   "folder": "car-dealer-near-manning-iowa",
+   "root": "towns",
+   "batch": "01b",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Manning, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-storm-lake-iowa",
+   "folder": "car-dealer-near-storm-lake-iowa",
+   "root": "towns",
+   "batch": "01b",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Storm Lake, Iowa?"
   }
  ]
 }
