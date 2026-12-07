@@ -49,7 +49,7 @@ def founding_claims(text: str):
         start = max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start())) + 1
         end = text.find(".", m.end())
         after = text[m.end(): (end if end != -1 else len(text))][:60]
-        if TOWN_SUBJECT_RE.search(text[start:m.start()]) or TOWN_SUBJECT_RE.search(after):
+        if TOWN_SUBJECT_RE.search(text[start:m.start()]) or re.match(r"\s*(?:the town|the city|this town|the county|the village)\b", after, re.I):
             continue
         yield m
 
