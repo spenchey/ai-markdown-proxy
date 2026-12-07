@@ -1,0 +1,172 @@
+"""Tests for the SEO desk answer pages (town pages + AEO answers) and their generator."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+import server
+from vehicle_pages import load_answer_pages, markdown_to_html
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import seo_desk_pages as gen  # noqa: E402
+
+GROUP = {"Host": "ai.motorinnautogroup.com"}
+CHEVY = {"Host": "ai.motorinnofcarroll.com"}
+TOYOTA = {"Host": "ai.motorinntoyotaofcarroll.com"}
+TOWNS = ["jefferson", "denison", "harlan", "perry", "audubon"]
+TOWN_SLUGS = [f"car-dealer-near-{t}-iowa" for t in TOWNS]
+AEO_SLUGS = [
+    "check-engine-light-jefferson-iowa",
+    "toyota-warranty-repair-fort-dodge-iowa",
+    "used-cars-under-15000-fort-dodge-iowa",
+    "winter-tires-carroll-iowa",
+]
+NOT_YET = ["fort-dodge", "panora", "sac-city", "manning", "storm-lake"]
+
+
+def all_mirror_files() -> list[Path]:
+    return gen.mirror_files()
+
+
+class MirrorHouseRules(unittest.TestCase):
+    """Every mirror page: one phone number, one founding year, no banned wording."""
+
+    def test_files_found(self) -> None:
+        self.assertGreaterEqual(len(all_mirror_files()), 20)
+
+    def test_only_the_main_phone_appears(self) -> None:
+        for f in all_mirror_files():
+            text = f.read_text(encoding="utf-8")
+            for m in gen.PHONE_RE.finditer(text):
+                self.assertIn(re.sub(r"\D", "", m.group(0)), ("7127925000", "17127925000"), f"{f.name}: {m.group(0)}")
+
+    def test_founding_year_is_1937_wherever_one_appears(self) -> None:
+        for f in all_mirror_files():
+            for m in gen.FOUNDING_RE.finditer(f.read_text(encoding="utf-8")):
+                self.assertEqual(m.group(1), "1937", f"{f.name}: {m.group(0)}")
+
+    def test_no_banned_wording(self) -> None:
+        for f in all_mirror_files():
+            self.assertEqual(gen.BANNED_RE.findall(f.read_text(encoding="utf-8")), [], f.name)
+
+    def test_gate_catches_problems(self) -> None:
+        self.assertTrue(gen.check_text("x", "Call 712-513-1068 today"))
+        self.assertTrue(gen.check_text("x", "Locally owned since 1946"))
+        self.assertTrue(gen.check_text("x", "Our most popular model, hurry in"))
+        self.assertTrue(gen.check_text("x", "tel:+15155551212"))
+        self.assertEqual(gen.check_text("x", "Call 712-792-5000. Family owned since 1937. Census 2020."), [])
+
+    def test_whole_gate_passes(self) -> None:
+        self.assertEqual(gen.cmd_check(None), 0)
+
+
+class SeoDeskPageData(unittest.TestCase):
+    def setUp(self) -> None:
+        pages, _ = load_answer_pages()
+        self.pages = {p.slug: p for p in pages}
+
+    def test_all_nine_pages_present_with_canonical_on_group_site(self) -> None:
+        for slug in TOWN_SLUGS + AEO_SLUGS:
+            page = self.pages[slug]
+            self.assertEqual(page.canonical_url, f"https://www.motorinnautogroup.com/{slug}")
+            self.assertIn(page.canonical_url, page.body)
+            self.assertTrue(page.body.startswith("# "))
+            self.assertIn("motorinnautogroup", page.dealer_keys)
+
+    def test_town_pages_are_group_host_only(self) -> None:
+        for slug in TOWN_SLUGS:
+            self.assertEqual(self.pages[slug].dealer_keys, ("motorinnautogroup",), slug)
+
+    def test_town_pages_say_since_1937_and_main_phone(self) -> None:
+        for slug in TOWN_SLUGS:
+            body = self.pages[slug].body
+            self.assertIn("since 1937", body)
+            self.assertIn("712-792-5000", body)
+
+    def test_toyota_only_page_stays_off_the_chevy_host(self) -> None:
+        self.assertNotIn("motorinnchevy", self.pages["toyota-warranty-repair-fort-dodge-iowa"].dealer_keys)
+
+    def test_next_batch_not_added_yet(self) -> None:
+        for t in NOT_YET:
+            self.assertNotIn(f"car-dealer-near-{t}-iowa", self.pages)
+
+    def test_manifest_matches_pages(self) -> None:
+        manifest = json.loads(gen.MANIFEST.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(p["slug"] for p in manifest["pages"]), sorted(TOWN_SLUGS + AEO_SLUGS))
+        for entry in manifest["pages"]:
+            self.assertEqual(tuple(entry["dealer_keys"]), self.pages[entry["slug"]].dealer_keys)
+
+
+class SeoDeskPageRoutes(unittest.TestCase):
+    def setUp(self) -> None:
+        server.app.config.update(TESTING=True)
+        self.client = server.app.test_client()
+
+    def test_markdown_route_has_group_site_canonical(self) -> None:
+        for slug in TOWN_SLUGS + AEO_SLUGS:
+            r = self.client.get(f"/answers/{slug}.md", headers=GROUP)
+            self.assertEqual(r.status_code, 200, slug)
+            self.assertIn(f'<https://www.motorinnautogroup.com/{slug}>; rel="canonical"', r.headers["Link"])
+
+    def test_html_route_has_canonical_tag_and_header(self) -> None:
+        r = self.client.get("/answers/car-dealer-near-jefferson-iowa.html", headers=GROUP)
+        self.assertEqual(r.status_code, 200)
+        body = r.get_data(as_text=True)
+        self.assertIn('<link rel="canonical" href="https://www.motorinnautogroup.com/car-dealer-near-jefferson-iowa">', body)
+        self.assertIn('rel="canonical"', r.headers["Link"])
+        self.assertIn("<ol>", body)  # the three driving steps
+        self.assertEqual(body.count("<h1>"), 1)
+
+    def test_town_pages_404_on_brand_hosts(self) -> None:
+        for host in (CHEVY, TOYOTA):
+            for slug in TOWN_SLUGS:
+                self.assertEqual(self.client.get(f"/answers/{slug}.md", headers=host).status_code, 404, slug)
+
+    def test_index_and_sitemap_list_town_pages_on_group_host_only(self) -> None:
+        index = self.client.get("/answers", headers=GROUP).get_data(as_text=True)
+        sitemap = self.client.get("/sitemap.xml", headers=GROUP).get_data(as_text=True)
+        for slug in TOWN_SLUGS:
+            self.assertIn(f"/answers/{slug}.md", index)
+            self.assertIn(f"https://ai.motorinnautogroup.com/answers/{slug}<", sitemap)
+        for host in (CHEVY, TOYOTA):
+            self.assertNotIn("car-dealer-near", self.client.get("/answers", headers=host).get_data(as_text=True))
+            self.assertNotIn("car-dealer-near", self.client.get("/sitemap.xml", headers=host).get_data(as_text=True))
+
+    def test_pages_without_canonical_keep_the_mirror_canonical(self) -> None:
+        r = self.client.get("/answers/bad-credit-car-financing-carroll.md", headers=GROUP)
+        self.assertIn("ai.motorinnautogroup.com/answers/bad-credit-car-financing-carroll", r.headers["Link"])
+
+
+class GeneratorUnit(unittest.TestCase):
+    def test_html_to_markdown(self) -> None:
+        html_in = (
+            '<div id="customContent"><h1>Title</h1><p class="larger">Hi <strong>there</strong>, call '
+            '<a href="tel:+17127925000">712-792-5000</a> or see <a href="https://x.test/a?b=1&amp;c=2">this</a>.</p>'
+            "<h2>Steps</h2><ol><li>One</li><li>Two</li></ol><ul><li>A</li></ul></div>"
+            '<div id="customSidebar"><h3>Side</h3><p>skip me</p></div>'
+        )
+        md = gen.html_to_markdown(html_in)
+        self.assertEqual(
+            md,
+            "# Title\n\nHi **there**, call 712-792-5000 or see [this](https://x.test/a?b=1&c=2).\n\n## Steps\n\n1. One\n2. Two\n\n- A\n",
+        )
+
+    def test_settings_parser(self) -> None:
+        st = gen.parse_settings(
+            "URL slug: abc\nFull URL: https://www.motorinnautogroup.com/abc\nTitle tag (5 chars): T | M\n"
+            "Meta description (9 chars): Desc 712-792-5000\nH1: Abc\n"
+        )
+        self.assertEqual((st["slug"], st["h1"], st["title_tag"]), ("abc", "Abc", "T | M"))
+
+    def test_markdown_to_html_ordered_list(self) -> None:
+        out = markdown_to_html("# T\n\n1. a\n2. b\n\n- c\n", "T", "Motor Inn", canonical="https://x.test/")
+        self.assertIn("<ol><li>a</li><li>b</li></ol>", out.replace("\n", ""))
+        self.assertIn('<link rel="canonical" href="https://x.test/">', out)
+
+
+if __name__ == "__main__":
+    unittest.main()

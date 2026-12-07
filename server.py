@@ -2883,7 +2883,7 @@ def serve_answer_page(slug: str) -> Response:
     page = next((p for p in _answer_pages_for(site) if p.slug == slug), None)
     if page is None:
         return api_error("not_found", "Answer page not found", 404)
-    canonical = f"https://{site.ai_host}/answers/{slug}"
+    canonical = page.canonical_url or f"https://{site.ai_host}/answers/{slug}"
     return markdown_response(page.body, canonical=canonical, max_age=3600)
 
 
@@ -2893,11 +2893,14 @@ def serve_answer_page_html(slug: str) -> Response:
     page = next((p for p in _answer_pages_for(site) if p.slug == slug), None)
     if page is None:
         return api_error("not_found", "Answer page not found", 404)
-    html_page = markdown_to_html(page.body, page.title, site.name)
+    html_page = markdown_to_html(page.body, page.title, site.name, canonical=page.canonical_url)
     response = Response(html_page, content_type="text/html; charset=utf-8")
     response.headers["Cache-Control"] = "public, max-age=3600"
     response.headers["X-Robots-Tag"] = "index, follow"
-    response.headers["Link"] = f'<https://{site.ai_host}/answers/{slug}.md>; rel="alternate"; type="text/markdown"'
+    link = f'<https://{site.ai_host}/answers/{slug}.md>; rel="alternate"; type="text/markdown"'
+    if page.canonical_url:
+        link += f', <{page.canonical_url}>; rel="canonical"'
+    response.headers["Link"] = link
     return response
 
 

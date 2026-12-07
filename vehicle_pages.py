@@ -95,7 +95,7 @@ def render_vehicle_markdown(row: dict[str, Any], fee_label: str, dealer_name: st
     return "\n".join(lines) + "\n"
 
 
-def markdown_to_html(body: str, title: str, dealer_name: str) -> str:
+def markdown_to_html(body: str, title: str, dealer_name: str, canonical: str = "") -> str:
     """Minimal md->html for the fact-block pages (headings, lists, links, bold)."""
     import re
 
@@ -106,18 +106,23 @@ def markdown_to_html(body: str, title: str, dealer_name: str) -> str:
         return text
 
     out: list[str] = []
-    in_list = False
+    in_list = ""
     for raw in body.splitlines():
         line = raw.rstrip()
-        if line.startswith("- "):
+        ordered = re.match(r"^\d+\.\s+(.*)$", line)
+        if line.startswith("- ") or ordered:
+            kind = "ol" if ordered else "ul"
+            if in_list and in_list != kind:
+                out.append(f"</{in_list}>")
+                in_list = ""
             if not in_list:
-                out.append("<ul>")
-                in_list = True
-            out.append(f"<li>{inline(line[2:])}</li>")
+                out.append(f"<{kind}>")
+                in_list = kind
+            out.append(f"<li>{inline(ordered.group(1) if ordered else line[2:])}</li>")
             continue
         if in_list:
-            out.append("</ul>")
-            in_list = False
+            out.append(f"</{in_list}>")
+            in_list = ""
         m = re.match(r"^(#{1,3})\s+(.*)$", line)
         if m:
             level = len(m.group(1))
@@ -127,11 +132,13 @@ def markdown_to_html(body: str, title: str, dealer_name: str) -> str:
         elif line.strip():
             out.append(f"<p>{inline(line)}</p>")
     if in_list:
-        out.append("</ul>")
+        out.append(f"</{in_list}>")
+    canonical_tag = f'<link rel="canonical" href="{html.escape(canonical)}">' if canonical else ""
     return (
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{html.escape(title)}</title>"
+        + canonical_tag +
         "<style>body{margin:0;background:#0B1F3A;color:#fff;font-family:system-ui,sans-serif}"
         "main{box-sizing:border-box;max-width:760px;margin:0 auto;padding:40px 24px}"
         "h1{font-size:30px}a{color:#8FCBFF}li{line-height:1.6}</style></head><body><main>"
@@ -148,6 +155,7 @@ class AnswerPage:
     audience_query: str
     body: str
     dealer_keys: tuple[str, ...]
+    canonical_url: str = ""  # group-site page this mirror copy defers to (empty = the mirror is the original)
 
     def markdown(self) -> str:
         return self.body
@@ -159,6 +167,7 @@ class AnswerPage:
             "audience_query": self.audience_query,
             "path": f"/answers/{self.slug}",
             "dealer_keys": list(self.dealer_keys),
+            "canonical_url": self.canonical_url or None,
         }
 
 
@@ -180,6 +189,7 @@ def load_answer_pages() -> tuple[list[AnswerPage], str]:
             audience_query=str(meta.get("audience_query", "")),
             body=body,
             dealer_keys=tuple(meta.get("dealer_keys", ())),
+            canonical_url=str(meta.get("canonical_url", "")),
         ))
         generated = str(meta.get("generated", generated))
     return pages, generated

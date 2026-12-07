@@ -35,3 +35,5 @@ For holiday hours, check the [hours page](https://www.motorinnautogroup.com/hour
 ## Visiting From Out of Town
 
 Motor Inn is at 1526 Le Clark Road in Carroll. Approximate drive times: Jefferson, about 42 minutes; Harlan or Panora, about 1 hour 10 minutes to 1 hour 15 minutes; Perry, about 1 hour 10 minutes; Fort Dodge, about 1 hour 25 minutes; Des Moines, about 2 hours.
+
+This page also lives on our main site: [https://www.motorinnautogroup.com/winter-tires-carroll-iowa](https://www.motorinnautogroup.com/winter-tires-carroll-iowa)
