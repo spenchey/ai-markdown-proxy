@@ -159,6 +159,116 @@
     "motorinnautogroup"
    ],
    "audience_query": "Is there a Toyota and Chevrolet dealer near Storm Lake, Iowa?"
+  },
+  {
+   "slug": "car-service-jefferson-iowa",
+   "folder": "car-service-jefferson-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Jefferson, Iowa?"
+  },
+  {
+   "slug": "car-service-audubon-iowa",
+   "folder": "car-service-audubon-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Audubon, Iowa?"
+  },
+  {
+   "slug": "buy-from-carroll-des-moines-area",
+   "folder": "buy-from-carroll-des-moines-area",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Can I buy a Toyota or Chevrolet in Carroll if I live near Des Moines?"
+  },
+  {
+   "slug": "car-dealer-near-coon-rapids-iowa",
+   "folder": "car-dealer-near-coon-rapids-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Coon Rapids, Iowa?"
+  },
+  {
+   "slug": "car-service-denison-iowa",
+   "folder": "car-service-denison-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Denison, Iowa?"
+  },
+  {
+   "slug": "car-service-harlan-iowa",
+   "folder": "car-service-harlan-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Harlan, Iowa?"
+  },
+  {
+   "slug": "car-service-sac-city-iowa",
+   "folder": "car-service-sac-city-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Sac City, Iowa?"
+  },
+  {
+   "slug": "car-service-perry-iowa",
+   "folder": "car-service-perry-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Perry, Iowa?"
+  },
+  {
+   "slug": "car-service-panora-iowa",
+   "folder": "car-service-panora-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Panora, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-atlantic-iowa",
+   "folder": "car-dealer-near-atlantic-iowa",
+   "root": "p7",
+   "batch": "02-03",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Atlantic, Iowa?"
   }
  ]
 }

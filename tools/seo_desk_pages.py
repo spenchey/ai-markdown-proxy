@@ -47,7 +47,9 @@ def founding_claims(text: str):
     """Founding-year matches that speak about Motor Inn, skipping sentences about a town's own history."""
     for m in FOUNDING_RE.finditer(text):
         start = max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start())) + 1
-        if TOWN_SUBJECT_RE.search(text[start:m.start()]):
+        end = text.find(".", m.end())
+        after = text[m.end(): (end if end != -1 else len(text))][:60]
+        if TOWN_SUBJECT_RE.search(text[start:m.start()]) or re.match(r"\s*(?:the town|the city|this town|the county|the village)\b", after, re.I):
             continue
         yield m
 
