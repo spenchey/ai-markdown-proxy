@@ -23,3 +23,5 @@ Service hours are Monday through Friday, 7:30 AM to 5:00 PM, and Saturday, 7:30 
 - Our service department also handles factory maintenance, parts, tires, and body work.
 
 If you are coming from Fort Dodge, the drive is about 1 hour 25 minutes. We are at 1526 Le Clark Road, Carroll, IA 51401. Call 712-792-5000 with questions before you make the trip.
+
+This page also lives on our main site: [https://www.motorinnautogroup.com/toyota-warranty-repair-fort-dodge-iowa](https://www.motorinnautogroup.com/toyota-warranty-repair-fort-dodge-iowa)

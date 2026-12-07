@@ -21,3 +21,5 @@ Service hours are Monday through Friday, 7:30 AM to 5:00 PM, and Saturday, 7:30 
 ## Getting Here from Jefferson
 
 The drive is about 29 miles on IA 4 and US 30 and takes around 42 minutes. We're at 1526 Le Clark Road in Carroll. If your check engine light is flashing, keep the trip short and steady.
+
+This page also lives on our main site: [https://www.motorinnautogroup.com/check-engine-light-jefferson-iowa](https://www.motorinnautogroup.com/check-engine-light-jefferson-iowa)

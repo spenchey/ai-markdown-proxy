@@ -1,0 +1,109 @@
+{
+ "note": "Only owner-approved pages live on motorinnautogroup.com. Roots: towns = .../towns/dealeron/BATCH-01, aeo = BATCH-AEO-01.zip. Next batch (not added yet): Fort Dodge, Panora, Sac City, Manning, Storm Lake.",
+ "pages": [
+  {
+   "slug": "car-dealer-near-jefferson-iowa",
+   "folder": "car-dealer-near-jefferson-iowa",
+   "root": "towns",
+   "batch": "01a",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Jefferson, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-denison-iowa",
+   "folder": "car-dealer-near-denison-iowa",
+   "root": "towns",
+   "batch": "01a",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Denison, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-harlan-iowa",
+   "folder": "car-dealer-near-harlan-iowa",
+   "root": "towns",
+   "batch": "01a",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Harlan, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-perry-iowa",
+   "folder": "car-dealer-near-perry-iowa",
+   "root": "towns",
+   "batch": "01a",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Perry, Iowa?"
+  },
+  {
+   "slug": "car-dealer-near-audubon-iowa",
+   "folder": "car-dealer-near-audubon-iowa",
+   "root": "towns",
+   "batch": "01a",
+   "kind": "town",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Is there a Toyota and Chevrolet dealer near Audubon, Iowa?"
+  },
+  {
+   "slug": "check-engine-light-jefferson-iowa",
+   "folder": "check-engine-light-jefferson-iowa",
+   "root": "aeo",
+   "batch": "aeo-01",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup",
+    "motorinnchevy",
+    "motorinntoyota"
+   ],
+   "audience_query": "My check engine light is on, where can i get it looked at near jefferson iowa?"
+  },
+  {
+   "slug": "toyota-warranty-repair-fort-dodge-iowa",
+   "folder": "toyota-warranty-repair-fort-dodge-iowa",
+   "root": "aeo",
+   "batch": "aeo-01",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup",
+    "motorinntoyota"
+   ],
+   "audience_query": "Who does toyota warranty repairs near fort dodge iowa?"
+  },
+  {
+   "slug": "used-cars-under-15000-fort-dodge-iowa",
+   "folder": "used-cars-under-15000-fort-dodge-iowa",
+   "root": "aeo",
+   "batch": "aeo-01",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "audience_query": "Reliable used car under $15k near fort dodge iowa?"
+  },
+  {
+   "slug": "winter-tires-carroll-iowa",
+   "folder": "winter-tires-carroll-iowa",
+   "root": "aeo",
+   "batch": "aeo-01",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup",
+    "motorinnchevy",
+    "motorinntoyota"
+   ],
+   "audience_query": "Where to buy winter tires near carroll iowa?"
+  }
+ ]
+}

@@ -28,3 +28,5 @@ Have a car to trade in? You can get an appraisal online:
 ## Questions? Call or Visit
 
 Motor Inn is locally family-owned and has served Carroll since 1937. The store is at 1526 Le Clark Road, Carroll, IA 51401. Call 712-792-5000 with questions about a vehicle you see online. Factory-certified service is available on site for Chevrolet and Toyota, along with parts, tires, and a body shop. Sales hours are Mon-Wed and Fri 8:00 AM-5:30 PM, Thu 8:00 AM-7:00 PM, and Sat 8:00 AM-3:00 PM. Closed Sunday.
+
+This page also lives on our main site: [https://www.motorinnautogroup.com/used-cars-under-15000-fort-dodge-iowa](https://www.motorinnautogroup.com/used-cars-under-15000-fort-dodge-iowa)
