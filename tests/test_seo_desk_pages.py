@@ -18,13 +18,19 @@ GROUP = {"Host": "ai.motorinnautogroup.com"}
 CHEVY = {"Host": "ai.motorinnofcarroll.com"}
 TOYOTA = {"Host": "ai.motorinntoyotaofcarroll.com"}
 TOWNS = ["jefferson", "denison", "harlan", "perry", "audubon",
-         "fort-dodge", "panora", "sac-city", "manning", "storm-lake"]  # 01a + 01b (owner approved 01b on 2026-12-07)
+         "fort-dodge", "panora", "sac-city", "manning", "storm-lake",
+         "coon-rapids", "atlantic"]  # 01a + 01b (owner approved 01b on 2026-12-07)
 TOWN_SLUGS = [f"car-dealer-near-{t}-iowa" for t in TOWNS]
 AEO_SLUGS = [
     "check-engine-light-jefferson-iowa",
     "toyota-warranty-repair-fort-dodge-iowa",
     "used-cars-under-15000-fort-dodge-iowa",
     "winter-tires-carroll-iowa",
+]
+EXTRA_SLUGS = [  # batch 02-03, owner approved 2026-12-07
+    "car-service-jefferson-iowa", "car-service-audubon-iowa", "car-service-denison-iowa",
+    "car-service-harlan-iowa", "car-service-sac-city-iowa", "car-service-perry-iowa",
+    "car-service-panora-iowa", "buy-from-carroll-des-moines-area",
 ]
 NOT_YET: list[str] = []  # next town batch goes here until the owner approves it
 
@@ -60,6 +66,8 @@ class MirrorHouseRules(unittest.TestCase):
         self.assertTrue(gen.check_text("x", "The dealership has been family-owned since 1946."))
         self.assertEqual(gen.check_text("x", "The town itself was founded in 1869, and gypsum mining took off."), [])
         self.assertTrue(gen.check_text("x", "The town is nice. We were founded in 1950."))
+        self.assertEqual(gen.check_text("x", "Since 1929 the town has also been home to a bottling company."), [])
+        self.assertTrue(gen.check_text("x", "Since 1929 we have served the town."))
         self.assertTrue(gen.check_text("x", "Our most popular model, hurry in"))
         self.assertTrue(gen.check_text("x", "tel:+15155551212"))
         self.assertEqual(gen.check_text("x", "Call 712-792-5000. Family owned since 1937. Census 2020."), [])
@@ -74,7 +82,7 @@ class SeoDeskPageData(unittest.TestCase):
         self.pages = {p.slug: p for p in pages}
 
     def test_all_nine_pages_present_with_canonical_on_group_site(self) -> None:
-        for slug in TOWN_SLUGS + AEO_SLUGS:
+        for slug in TOWN_SLUGS + AEO_SLUGS + EXTRA_SLUGS:
             page = self.pages[slug]
             self.assertEqual(page.canonical_url, f"https://www.motorinnautogroup.com/{slug}")
             self.assertIn(page.canonical_url, page.body)
@@ -100,7 +108,7 @@ class SeoDeskPageData(unittest.TestCase):
 
     def test_manifest_matches_pages(self) -> None:
         manifest = json.loads(gen.MANIFEST.read_text(encoding="utf-8"))
-        self.assertEqual(sorted(p["slug"] for p in manifest["pages"]), sorted(TOWN_SLUGS + AEO_SLUGS))
+        self.assertEqual(sorted(p["slug"] for p in manifest["pages"]), sorted(TOWN_SLUGS + AEO_SLUGS + EXTRA_SLUGS))
         for entry in manifest["pages"]:
             self.assertEqual(tuple(entry["dealer_keys"]), self.pages[entry["slug"]].dealer_keys)
 
@@ -111,7 +119,7 @@ class SeoDeskPageRoutes(unittest.TestCase):
         self.client = server.app.test_client()
 
     def test_markdown_route_has_group_site_canonical(self) -> None:
-        for slug in TOWN_SLUGS + AEO_SLUGS:
+        for slug in TOWN_SLUGS + AEO_SLUGS + EXTRA_SLUGS:
             r = self.client.get(f"/answers/{slug}.md", headers=GROUP)
             self.assertEqual(r.status_code, 200, slug)
             self.assertIn(f'<https://www.motorinnautogroup.com/{slug}>; rel="canonical"', r.headers["Link"])
