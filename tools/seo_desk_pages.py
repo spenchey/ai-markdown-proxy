@@ -39,6 +39,19 @@ GENERATED = "2026-12-07"
 PHONE_RE = re.compile(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?!\d)")
 TEL_HREF_RE = re.compile(r"tel:\+?[\d\s().-]+")
 FOUNDING_RE = re.compile(r"\b(?:since|founded(?:\s+in)?|established(?:\s+in)?|est\.|in business since|serving[^.\n]{0,40}? since)\s+(\d{4})\b", re.I)
+# A year in a sentence about the town (its history, not ours) is not a founding claim for Motor Inn.
+TOWN_SUBJECT_RE = re.compile(r"\b(?:the town|the city|this town|town itself|city itself|the county|the village|was platted|was incorporated|county seat)\b", re.I)
+
+
+def founding_claims(text: str):
+    """Founding-year matches that speak about Motor Inn, skipping sentences about a town's own history."""
+    for m in FOUNDING_RE.finditer(text):
+        start = max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start())) + 1
+        if TOWN_SUBJECT_RE.search(text[start:m.start()]):
+            continue
+        yield m
+
+
 BANNED = [
     r"\bpopular\w*", r"\bbest[- ]sell\w*", r"\btop[- ]sell\w*", r"\bmost[- ](?:bought|wanted|searched|requested)\b",
     r"\bfast[- ]moving\b", r"\bsells? (?:fast|quickly)\b", r"\bselling fast\b", r"\bin demand\b", r"\bhot (?:seller|model|item)\w*",
@@ -61,7 +74,7 @@ def check_text(label: str, text: str, dealer_keys: tuple[str, ...] = ()) -> list
     for m in TEL_HREF_RE.finditer(text):
         if re.sub(r"\D", "", m.group(0)) not in ("7127925000", "17127925000"):
             problems.append(f"{label}: tel link other than {MAIN_PHONE}: {m.group(0)!r}")
-    for m in FOUNDING_RE.finditer(text):
+    for m in founding_claims(text):
         if m.group(1) != FOUNDED:
             problems.append(f"{label}: founding year {m.group(1)} (must be since {FOUNDED}): {m.group(0)!r}")
     for m in BANNED_RE.finditer(text):

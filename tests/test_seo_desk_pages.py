@@ -46,7 +46,7 @@ class MirrorHouseRules(unittest.TestCase):
 
     def test_founding_year_is_1937_wherever_one_appears(self) -> None:
         for f in all_mirror_files():
-            for m in gen.FOUNDING_RE.finditer(f.read_text(encoding="utf-8")):
+            for m in gen.founding_claims(f.read_text(encoding="utf-8")):
                 self.assertEqual(m.group(1), "1937", f"{f.name}: {m.group(0)}")
 
     def test_no_banned_wording(self) -> None:
@@ -56,6 +56,9 @@ class MirrorHouseRules(unittest.TestCase):
     def test_gate_catches_problems(self) -> None:
         self.assertTrue(gen.check_text("x", "Call 712-513-1068 today"))
         self.assertTrue(gen.check_text("x", "Locally owned since 1946"))
+        self.assertTrue(gen.check_text("x", "The dealership has been family-owned since 1946."))
+        self.assertEqual(gen.check_text("x", "The town itself was founded in 1869, and gypsum mining took off."), [])
+        self.assertTrue(gen.check_text("x", "The town is nice. We were founded in 1950."))
         self.assertTrue(gen.check_text("x", "Our most popular model, hurry in"))
         self.assertTrue(gen.check_text("x", "tel:+15155551212"))
         self.assertEqual(gen.check_text("x", "Call 712-792-5000. Family owned since 1937. Census 2020."), [])
