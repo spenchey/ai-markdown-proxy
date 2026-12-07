@@ -17,7 +17,8 @@ import seo_desk_pages as gen  # noqa: E402
 GROUP = {"Host": "ai.motorinnautogroup.com"}
 CHEVY = {"Host": "ai.motorinnofcarroll.com"}
 TOYOTA = {"Host": "ai.motorinntoyotaofcarroll.com"}
-TOWNS = ["jefferson", "denison", "harlan", "perry", "audubon"]
+TOWNS = ["jefferson", "denison", "harlan", "perry", "audubon",
+         "fort-dodge", "panora", "sac-city", "manning", "storm-lake"]  # 01a + 01b (owner approved 01b on 2026-12-07)
 TOWN_SLUGS = [f"car-dealer-near-{t}-iowa" for t in TOWNS]
 AEO_SLUGS = [
     "check-engine-light-jefferson-iowa",
@@ -25,7 +26,7 @@ AEO_SLUGS = [
     "used-cars-under-15000-fort-dodge-iowa",
     "winter-tires-carroll-iowa",
 ]
-NOT_YET = ["fort-dodge", "panora", "sac-city", "manning", "storm-lake"]
+NOT_YET: list[str] = []  # next town batch goes here until the owner approves it
 
 
 def all_mirror_files() -> list[Path]:
