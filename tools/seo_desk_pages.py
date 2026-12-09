@@ -208,6 +208,11 @@ class Source:
             names = [n for n in self.zip.namelist() if n.endswith("PASTE-BODY.html")]
             self.inner = names[0].split("/")[0] if names else ""
 
+    def read_file(self, name: str) -> str:
+        if self.zip:
+            return self.zip.read(f"{self.inner}/{name}".lstrip("/")).decode("utf-8")
+        return (self.path / name).read_text(encoding="utf-8")
+
     def read(self, folder: str, name: str) -> str:
         if self.zip:
             return self.zip.read(f"{self.inner}/{folder}/{name}".lstrip("/")).decode("utf-8")
@@ -229,7 +234,41 @@ def parse_settings(text: str) -> dict:
     }
 
 
+def build_markdown_page(entry: dict, src: Source) -> tuple[str, dict]:
+    """Approved page that arrives as finished Markdown (<root>/<folder>.md): the wording is kept as is.
+
+    The file must start with the H1 and carry a 'Canonical page: <url>' line that matches the manifest.
+    """
+    slug = entry["slug"]
+    text = src.read_file(f"{entry['folder']}.md")
+    url = entry["canonical_url"]
+    if not url.startswith(f"https://{GROUP_HOST}/"):
+        raise ValueError(f"{slug}: canonical must be on {GROUP_HOST}, got {url}")
+    first = text.splitlines()[0]
+    if not first.startswith("# "):
+        raise ValueError(f"{slug}: first line {first!r} is not an H1")
+    if f"Canonical page: {url}" not in text:
+        raise ValueError(f"{slug}: source has no 'Canonical page: {url}' line")
+    md = text.rstrip("\n") + f"\n\nThis page also lives on our main site: [{url}]({url})\n"
+    meta = {
+        "slug": slug,
+        "title": first[2:].strip(),
+        "audience_query": entry["audience_query"],
+        "dealer_keys": list(entry["dealer_keys"]),
+        "canonical_url": url,
+        "kind": entry.get("kind", "answer"),
+        "batch": entry["batch"],
+        "generated": entry.get("generated", GENERATED),
+    }
+    problems = check_text(slug, md, tuple(entry["dealer_keys"]))
+    if problems:
+        raise ValueError("house-rule gate failed:\n  " + "\n  ".join(problems))
+    return md, meta
+
+
 def build_page(entry: dict, src: Source) -> tuple[str, dict]:
+    if entry.get("format") == "markdown":
+        return build_markdown_page(entry, src)
     folder = entry["folder"]
     st = parse_settings(src.read(folder, "PAGE-SETTINGS.txt"))
     body_md = html_to_markdown(src.read(folder, "PASTE-BODY.html"))

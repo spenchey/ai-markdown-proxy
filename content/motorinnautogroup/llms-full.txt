@@ -58,6 +58,8 @@ These pages are on the dealership's own website. Read the page itself for curren
 - [Customer reviews](https://www.motorinnautogroup.com/customer-reviews.aspx): Review page with links to the review sites where customers can share their experience with Motor Inn Auto Group.
 - [Car warranties Q&A](https://www.motorinnautogroup.com/car-warranties-qanda): Motor Inn's plain-language answers about vehicle warranties, what they cover, and how they protect a vehicle.
 - [CarFax 1 Owner vehicles](https://www.motorinnautogroup.com/carfax-1-owner.html): Pre-owned vehicle listing page for vehicles marked CarFax 1 Owner.
+- [Used car buying guide](https://ai.motorinnautogroup.com/answers/why-buy-used-ia.md): Plain-language guide to inspection, history report, warranty and the itemized out-the-door quote when buying a used car from Motor Inn.
+- [Google review summary (dated)](https://ai.motorinnautogroup.com/answers/customer-reviews.md): Google star ratings and review counts for Motor Inn's listings, dated December 7, 2026.
 
 ## Publication checks still requiring DealerOn
 
