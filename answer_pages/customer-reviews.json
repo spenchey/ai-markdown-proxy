@@ -1,0 +1,12 @@
+{
+ "slug": "customer-reviews",
+ "title": "Motor Inn Google reviews",
+ "audience_query": "What are Motor Inn's Google star ratings and review counts?",
+ "dealer_keys": [
+  "motorinnautogroup"
+ ],
+ "canonical_url": "https://www.motorinnautogroup.com/customer-reviews.aspx",
+ "kind": "answer",
+ "batch": "p12",
+ "generated": "2026-12-07"
+}

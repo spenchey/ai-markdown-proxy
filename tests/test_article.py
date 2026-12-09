@@ -274,7 +274,9 @@ class ReviewsAndProtectionsSectionTests(unittest.TestCase):
                 self.assertIn(f"{www}customer-reviews.aspx", body, (host, path))
                 section = body.split("## Customer reviews and buying protections", 1)[1].split("\n## ", 1)[0]
                 for url in __import__("re").findall(r"\]\((https://[^)]+)\)", section):
-                    self.assertTrue(url.startswith(www), (host, url))
+                    # the group mirror also lists its own approved AI-mirror answer pages (P12)
+                    own_answers = host == "ai.motorinnautogroup.com" and url.startswith(f"https://{host}/answers/")
+                    self.assertTrue(url.startswith(www) or own_answers, (host, url))
 
     def test_no_cross_brand_protection_links(self) -> None:
         client = server.app.test_client()

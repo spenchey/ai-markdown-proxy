@@ -269,6 +269,32 @@
     "motorinnautogroup"
    ],
    "audience_query": "Is there a Toyota and Chevrolet dealer near Atlantic, Iowa?"
+  },
+  {
+   "slug": "why-buy-used-ia",
+   "folder": "why-buy-used-ia",
+   "root": "ai-md",
+   "format": "markdown",
+   "batch": "p12",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "canonical_url": "https://www.motorinnautogroup.com/why-buy-used-ia",
+   "audience_query": "What should I ask when buying a used car in Iowa, and what is the doc fee at Motor Inn?"
+  },
+  {
+   "slug": "customer-reviews",
+   "folder": "reviews",
+   "root": "ai-md",
+   "format": "markdown",
+   "batch": "p12",
+   "kind": "answer",
+   "dealer_keys": [
+    "motorinnautogroup"
+   ],
+   "canonical_url": "https://www.motorinnautogroup.com/customer-reviews.aspx",
+   "audience_query": "What are Motor Inn's Google star ratings and review counts?"
   }
  ]
 }

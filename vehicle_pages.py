@@ -107,8 +107,29 @@ def markdown_to_html(body: str, title: str, dealer_name: str, canonical: str = "
 
     out: list[str] = []
     in_list = ""
+    table: list[list[str]] = []
+
+    def flush_table() -> None:
+        if not table:
+            return
+        head, rows = table[0], table[1:]
+        out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>")
+        for row in rows:
+            out.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in row) + "</tr>")
+        out.append("</tbody></table>")
+        table.clear()
+
     for raw in body.splitlines():
         line = raw.rstrip()
+        if line.startswith("|") and line.endswith("|"):
+            if in_list:
+                out.append(f"</{in_list}>")
+                in_list = ""
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if not all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
+                table.append(cells)
+            continue
+        flush_table()
         ordered = re.match(r"^\d+\.\s+(.*)$", line)
         if line.startswith("- ") or ordered:
             kind = "ol" if ordered else "ul"
@@ -131,6 +152,7 @@ def markdown_to_html(body: str, title: str, dealer_name: str, canonical: str = "
             out.append(f"<blockquote>{inline(line[2:])}</blockquote>")
         elif line.strip():
             out.append(f"<p>{inline(line)}</p>")
+    flush_table()
     if in_list:
         out.append(f"</{in_list}>")
     canonical_tag = f'<link rel="canonical" href="{html.escape(canonical)}">' if canonical else ""
@@ -141,7 +163,7 @@ def markdown_to_html(body: str, title: str, dealer_name: str, canonical: str = "
         + canonical_tag +
         "<style>body{margin:0;background:#0B1F3A;color:#fff;font-family:system-ui,sans-serif}"
         "main{box-sizing:border-box;max-width:760px;margin:0 auto;padding:40px 24px}"
-        "h1{font-size:30px}a{color:#8FCBFF}li{line-height:1.6}</style></head><body><main>"
+        "h1{font-size:30px}a{color:#8FCBFF}li{line-height:1.6}table{border-collapse:collapse}th,td{border:1px solid #3A5578;padding:6px 10px;text-align:left}</style></head><body><main>"
         f"<div class=mark>{html.escape(dealer_name)}</div>"
         + "\n".join(out)
         + "</main></body></html>"

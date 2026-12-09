@@ -32,6 +32,10 @@ EXTRA_SLUGS = [  # batch 02-03, owner approved 2026-12-07
     "car-service-harlan-iowa", "car-service-sac-city-iowa", "car-service-perry-iowa",
     "car-service-panora-iowa", "buy-from-carroll-des-moines-area",
 ]
+P12_PAGES = {  # owner approved 2026-12-09: slug -> group-site page it defers to
+    "why-buy-used-ia": "https://www.motorinnautogroup.com/why-buy-used-ia",
+    "customer-reviews": "https://www.motorinnautogroup.com/customer-reviews.aspx",
+}
 NOT_YET: list[str] = []  # next town batch goes here until the owner approves it
 
 
@@ -108,9 +112,70 @@ class SeoDeskPageData(unittest.TestCase):
 
     def test_manifest_matches_pages(self) -> None:
         manifest = json.loads(gen.MANIFEST.read_text(encoding="utf-8"))
-        self.assertEqual(sorted(p["slug"] for p in manifest["pages"]), sorted(TOWN_SLUGS + AEO_SLUGS + EXTRA_SLUGS))
+        self.assertEqual(sorted(p["slug"] for p in manifest["pages"]), sorted(TOWN_SLUGS + AEO_SLUGS + EXTRA_SLUGS + list(P12_PAGES)))
         for entry in manifest["pages"]:
             self.assertEqual(tuple(entry["dealer_keys"]), self.pages[entry["slug"]].dealer_keys)
+
+
+class P12GuideAndReviews(unittest.TestCase):
+    """Used-car guide and dated Google review summary: group mirror only, canonical on the www site."""
+
+    def setUp(self) -> None:
+        server.app.config.update(TESTING=True)
+        self.client = server.app.test_client()
+
+    def test_group_host_serves_both_with_canonical_link(self) -> None:
+        for slug, url in P12_PAGES.items():
+            r = self.client.get(f"/answers/{slug}.md", headers=GROUP)
+            self.assertEqual(r.status_code, 200, slug)
+            self.assertIn(f'<{url}>; rel="canonical"', r.headers["Link"])
+            h = self.client.get(f"/answers/{slug}.html", headers=GROUP)
+            self.assertEqual(h.status_code, 200, slug)
+            self.assertIn(f'<link rel="canonical" href="{url}">', h.get_data(as_text=True))
+
+    def test_brand_hosts_404(self) -> None:
+        for host in (CHEVY, TOYOTA):
+            for slug in P12_PAGES:
+                for ext in (".md", ".html", ""):
+                    self.assertEqual(self.client.get(f"/answers/{slug}{ext}", headers=host).status_code, 404, slug)
+
+    def test_content_rules(self) -> None:
+        for slug in P12_PAGES:
+            text = self.client.get(f"/answers/{slug}.md", headers=GROUP).get_data(as_text=True)
+            phones = {re.sub(r"\D", "", m.group(0)) for m in gen.PHONE_RE.finditer(text)}
+            self.assertLessEqual(phones, {"7127925000"}, slug)
+            for banned in ("Spirit Lake", "ToyotaCare"):
+                self.assertNotIn(banned, text, slug)
+        guide = self.client.get("/answers/why-buy-used-ia.md", headers=GROUP).get_data(as_text=True)
+        self.assertIn("$180", guide)
+        reviews = self.client.get("/answers/customer-reviews.md", headers=GROUP).get_data(as_text=True)
+        self.assertIn("December 7, 2026", reviews)
+
+    def test_reviews_table_renders_as_html_table(self) -> None:
+        html_page = self.client.get("/answers/customer-reviews.html", headers=GROUP).get_data(as_text=True)
+        self.assertIn("<table>", html_page)
+        self.assertEqual(html_page.count("<tr>"), 3)
+        self.assertNotIn("|---|", html_page)
+
+    def test_group_llms_files_point_to_both_pages(self) -> None:
+        for name in ("llms.txt", "llms-full.txt"):
+            text = (ROOT / "content" / "motorinnautogroup" / name).read_text(encoding="utf-8")
+            for slug in P12_PAGES:
+                self.assertIn(f"https://ai.motorinnautogroup.com/answers/{slug}.md", text, name)
+        for site in ("motorinnofcarroll", "motorinntoyotaofcarroll"):
+            for name in ("llms.txt", "llms-full.txt"):
+                text = (ROOT / "content" / site / name).read_text(encoding="utf-8")
+                for slug in P12_PAGES:
+                    self.assertNotIn(f"/answers/{slug}", text)
+
+    def test_markdown_page_builder_checks_canonical_line(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "x.md").write_text("# T\n\nNo canonical line. Call 712-792-5000.\n", encoding="utf-8")
+            entry = {"slug": "x", "folder": "x", "batch": "t", "audience_query": "q", "dealer_keys": ["motorinnautogroup"],
+                     "canonical_url": "https://www.motorinnautogroup.com/x"}
+            with self.assertRaises(ValueError):
+                gen.build_markdown_page(entry, gen.Source(d))
 
 
 class SeoDeskPageRoutes(unittest.TestCase):
