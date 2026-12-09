@@ -53,6 +53,16 @@ Stable facts verified 2026-08-02T13:30:00-05:00. Generated from source/sites.jso
 - Do not infer in-stock status from a sitemap entry alone.
 - Obey robots.txt and the configured crawl delay; avoid excessive parallel VDP requests.
 
+## Customer reviews and buying protections
+
+These pages are on the dealership's own website. Read the page itself for current terms, coverage details, and disclosures; this index does not summarize ratings or warranty terms.
+
+- [Customer reviews](https://www.motorinntoyotaofcarroll.com/customer-reviews.aspx): Review page with links to the review sites where customers can share their experience with Motor Inn Toyota Of Carroll.
+- [Toyota Certified program overview](https://www.motorinntoyotaofcarroll.com/certified.html): Overview of the Toyota Certified Used Vehicles program.
+- [Toyota Certified used vehicles](https://www.motorinntoyotaofcarroll.com/certified-pre-owned.html): Toyota Certified pre-owned vehicles listed at Motor Inn Toyota Of Carroll.
+- [Why buy from Motor Inn Toyota Of Carroll](https://www.motorinntoyotaofcarroll.com/why-buy/): The dealership's own list of reasons to buy from Motor Inn.
+- [CarFax 1 Owner vehicles](https://www.motorinntoyotaofcarroll.com/carfax-1-owner.html): Pre-owned vehicle listing page for vehicles marked CarFax 1 Owner.
+
 ## Publication checks still requiring DealerOn
 
 - None for phone numbers: 712-792-5000 is the main line for every department.

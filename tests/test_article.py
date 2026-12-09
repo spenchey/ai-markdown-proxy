@@ -1,4 +1,4 @@
-"""Table-driven LEG A coverage: all 7 articles x allowed/disallowed hosts x chrome x links
+"""Table-driven LEG A coverage: all 6 articles x allowed/disallowed hosts x chrome x links
 x sitemap x llms x ai.txt x links index x feed x query search."""
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ HOSTS = (
 # Distinctive query tokens that only occur in that article's body.
 QUERY_TOKENS = {
     "used-trucks-towing-iowa": "trailer brake controller",
-    "aboutus-augment-spirit-lake": "Spirit Lake",
     "heavy-duty-vs-light-duty-trucks": " GVWR ",
     "highlander-vs-grand-highlander": "Grand Highlander",
     "toyota-rav4-carroll-iowa": "RAV4",
@@ -223,3 +222,64 @@ class ExistingArticleRegressionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RetiredSpiritLakeArticleTests(unittest.TestCase):
+    """The Spirit Lake store is closed: the old article redirects and no served file mentions it."""
+
+    def setUp(self) -> None:
+        self.client = server.app.test_client()
+
+    def test_old_urls_redirect_permanently_to_dealership_facts(self) -> None:
+        for suffix in ("", ".html", ".md"):
+            response = self.client.get(
+                f"/articles/aboutus-augment-spirit-lake{suffix}",
+                headers={"Host": "ai.motorinnautogroup.com"},
+            )
+            self.assertEqual(response.status_code, 301, suffix)
+            self.assertEqual(
+                response.headers["Location"], "https://ai.motorinnautogroup.com/dealership.md", suffix
+            )
+
+    def test_redirect_target_resolves(self) -> None:
+        response = self.client.get("/dealership.md", headers={"Host": "ai.motorinnautogroup.com"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_no_served_text_mentions_spirit_lake(self) -> None:
+        for host, _site_key in HOSTS:
+            for path in ("/llms.txt", "/llms-full.txt", "/dealership.md"):
+                body = self.client.get(path, headers={"Host": host}).get_data(as_text=True)
+                self.assertNotIn("spirit lake", body.lower(), (host, path))
+            for record in server.article_catalog():
+                self.assertNotIn("spirit", record["slug"])
+                body = self.client.get(f"/articles/{record['slug']}", headers={"Host": host}).get_data(as_text=True)
+                self.assertNotIn("spirit lake", body.lower(), (host, record["slug"]))
+
+
+class ReviewsAndProtectionsSectionTests(unittest.TestCase):
+    """Every site's llms files route agents to reviews and buying-protection pages on its own www domain."""
+
+    WWW = {
+        "ai.motorinnautogroup.com": "https://www.motorinnautogroup.com/",
+        "ai.motorinnofcarroll.com": "https://www.motorinnofcarroll.com/",
+        "ai.motorinntoyotaofcarroll.com": "https://www.motorinntoyotaofcarroll.com/",
+    }
+
+    def test_section_present_with_own_domain_links(self) -> None:
+        client = server.app.test_client()
+        for host, www in self.WWW.items():
+            for path in ("/llms.txt", "/llms-full.txt"):
+                body = client.get(path, headers={"Host": host}).get_data(as_text=True)
+                self.assertIn("## Customer reviews and buying protections", body, (host, path))
+                self.assertIn(f"{www}customer-reviews.aspx", body, (host, path))
+                section = body.split("## Customer reviews and buying protections", 1)[1].split("\n## ", 1)[0]
+                for url in __import__("re").findall(r"\]\((https://[^)]+)\)", section):
+                    self.assertTrue(url.startswith(www), (host, url))
+
+    def test_no_cross_brand_protection_links(self) -> None:
+        client = server.app.test_client()
+        toyota = client.get("/llms.txt", headers={"Host": "ai.motorinntoyotaofcarroll.com"}).get_data(as_text=True)
+        chevy = client.get("/llms.txt", headers={"Host": "ai.motorinnofcarroll.com"}).get_data(as_text=True)
+        self.assertNotIn("protection-chevrolet", toyota)
+        self.assertNotIn("toyota-certified", chevy.lower())
+        self.assertNotIn("/certified", chevy)

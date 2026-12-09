@@ -28,6 +28,17 @@ Stable facts verified 2026-08-02T13:30:00-05:00. Generated from source/sites.jso
 - [Contact](https://www.motorinnofcarroll.com/contactus.aspx)
 - [Hours](https://www.motorinnofcarroll.com/hours.aspx)
 
+## Customer reviews and buying protections
+
+These pages are on the dealership's own website. Read the page itself for current terms, coverage details, and disclosures; this index does not summarize ratings or warranty terms.
+
+- [Customer reviews](https://www.motorinnofcarroll.com/customer-reviews.aspx): Review page with links to the review sites where customers can share their experience with Motor Inn of Carroll.
+- [Chevrolet Protection](https://www.motorinnofcarroll.com/protection-chevrolet): Overview of the available Chevrolet Protection plans for new, pre-owned, or leased Chevrolet vehicles.
+- [Chevrolet Protection Plan](https://www.motorinnofcarroll.com/protection-plan-chevrolet): Describes the Chevrolet Protection Plan, which adds coverage on top of the manufacturer's limited warranty; read the page for the plan details and disclosures.
+- [Auto parts warranty](https://www.motorinnofcarroll.com/auto-parts-warranty): Parts warranty information from the service department.
+- [Why buy from Motor Inn of Carroll](https://www.motorinnofcarroll.com/Why-Buy): The dealership's own list of reasons to buy from Motor Inn of Carroll.
+- [CarFax 1 Owner vehicles](https://www.motorinnofcarroll.com/carfax-1-owner.html): Pre-owned vehicle listing page for vehicles marked CarFax 1 Owner.
+
 ## Optional
 
 - [Expanded site guide](https://www.motorinnofcarroll.com/llms-full.txt): Detailed stable facts and task routing.

@@ -1663,16 +1663,6 @@ def article_catalog() -> tuple[dict[str, str], ...]:
             "published": ARTICLE_DATE_PUBLISHED,
         },
         {
-            "slug": "aboutus-augment-spirit-lake",
-            "sites": ("motorinnautogroup",),
-            "title": "About Motor Inn Auto Group and Spirit Lake Used Cars",
-            "description": (
-                "Find Motor Inn Auto Group information, current used inventory, and the details shoppers should confirm "
-                "before visiting from or shopping in Spirit Lake."
-            ),
-            "published": WAVE2_ARTICLE_DATE_PUBLISHED,
-        },
-        {
             "slug": "heavy-duty-vs-light-duty-trucks",
             "sites": ("motorinnchevy",),
             "title": "Heavy-Duty vs. Light-Duty Trucks: Everyday Use Guide",
@@ -3020,8 +3010,18 @@ def serve_links_index(site_slug: str) -> Response:
     return response
 
 
+RETIRED_ARTICLE_SLUGS = frozenset({"aboutus-augment-spirit-lake"})
+
+
 @app.route("/articles/<path:slug>")
 def serve_article(slug: str) -> Response:
+    # Retired article (the Spirit Lake store is closed): permanent redirect to the dealership facts page.
+    retired = re.sub(r"\.(html|md)$", "", slug)
+    if retired in RETIRED_ARTICLE_SLUGS:
+        site = resolve_site()
+        response = redirect(f"https://{site.ai_host}/dealership.md", code=301)
+        response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
     body = article_html(resolve_site(), slug)
     if not body:
         return Response("Not found\n", status=404, content_type="text/plain; charset=utf-8")
