@@ -1,0 +1,370 @@
+# 02 - Xtime Scheduling Dealer App: API Catalog
+
+Compiled from `capture/runtime-calls.json` (94 captured calls; 58 returned HTTP 200, 36 have `status:null` / no response body captured - treated below as "sent, no response recorded"). Long bodies in the capture are capped at 4000 chars (calls 8, 40, 57, 59, 68, 75 hit the cap).
+
+## 0. Conventions
+
+- Base: `https://x5.xtime.app.coxautoinc.com` + `DP.Config.XT_URL` (= `XWS_URL` = `OUTBOUND_URL` = `/panama/rest`). One exception: vehicle images go to `https://xmmext-prod.xtimeapps.xtime.com/oe/getVehicleImage?...`.
+- Auth: httpOnly session cookie set after OAuth at `login.xtime.app.coxautoinc.com`. No Authorization header, no XSRF token observed in any captured request.
+- Read calls: `GET`, `Accept: application/json` (set globally in `doAjaxRequest`), ExtJS cache-buster `_dc=<ms>` plus `page`/`start`/`limit` on paged proxies. Path param `{webKey}` lower-case `xtm<ts><suffix>`; `{dealerCode}` upper-case `XTM...` for `oe/rest`.
+- Command calls: `POST` with **form-urlencoded** body (ExtJS `Ext.Ajax.request` default) - except two JSON bodies: `appointment/timeslot/availability` and `attribute/getAttributes` (and `appointment/getGmRewardsInfo`) which are posted as raw JSON.
+- Error envelope: every JSON answer carries `success`; error responses carry `errorCode` (e.g. `ERR0034`, `ERR0050`, `ERR0066`, `ERR0068`), which `finishRequest` inspects globally. `statusCode` is the XMM/xtime business status (0 = ok) on vehicle/service endpoints, `xmarkCode` appears on ledger responses.
+
+## 1. Observed endpoints (47 distinct method+path templates from 94 calls)
+
+Table cells are clipped (~300 chars) and query values are the first-seen example only; `null` in the status column means the call was sent but no response was recorded in the capture.
+
+### Auth / session bootstrap (8)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/dealers/{webKey}/data` | 1 | null | `_dc=1797875559794&countryCode=&languageCode=&localizationPattern=dp,common.dealer_selector,common.footer,` | - | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/commonxt/buildVersion` | 1 | null | `_dc=1797875560153` | - | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/v1/svpInfo` | 1 | 200 | `_dc=1797875560155` | - | JSON keys: detailedEstimate:boolean, flexpayEnabled:boolean, interactiveMPIEnabled:boolean, interactiveMPISignatureEnabled:boolean, serviceProEnabled:boolean, statusCode:number, storeId:string, success:boolean |
+| **GET** `/panama/rest/app/config` | 1 | 200 | `_dc=1797875560155` | - | JSON keys: success:boolean, data:object |
+| **POST** `/panama/rest/user/infoNew` | 1 | null | `_dc=1797875560258` | form: id= | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/user/scopedDealers` | 1 | 200 | `_dc=1797875560410&page=1&start=0&limit=25` | - | JSON keys: success:boolean, scopedDealers:array[1] |
+| **GET** `/panama/rest/cmpny/scopedCompaniesForUser` | 1 | 200 | `_dc=1797875560411&page=1&start=0&limit=25` | - | JSON keys: success:boolean, data:object |
+| **GET** `/panama/rest/dealerxt/system/getSupportedCountryDistricts` | 1 | 200 | `_dc=1797875560677&page=1&start=0&limit=25` | - | JSON (truncated at 4000 chars) |
+
+### Dealer config / dealer attributes (10)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/dealers/{webKey}/settingsDP` | 1 | 200 | `_dc=1797875560413&tokenId=8008841787&variant=&countryCode=US&languageCode=en&id=` | - | JSON (truncated at 4000 chars) |
+| **GET** `/panama/rest/dealerxt/{webKey}/inboundCallLists` | 1 | 200 | `_dc=1797875560676&locale=en_US` | - | JSON keys: success:boolean, data:object |
+| **GET** `/panama/rest/dealers/{webKey}/companyProperty/` | 1 | 200 | `_dc=1797875560678&p=TELEMATICS` | - | JSON keys: propertyMap:object, statusCode:number, success:boolean |
+| **GET** `/panama/rest/dealers/{webKey}/supportedMakes` | 1 | 200 | `_dc=1797875560679&webkey=xtm20260814115234xx1` | - | JSON keys: dealerSupportedMakes:array[6], key:string, statusCode:number, success:boolean |
+| **GET** `/panama/rest/commonxt/{webKey}/favoritelinks` | 1 | 200 | `_dc=1797875560679` | - | JSON keys: success:boolean, data:array[0] |
+| **GET** `/panama/rest/dealerxt/{webKey}/attribute/details` | 1 | 200 | `_dc=1797875560679` | - | JSON keys: success:boolean, data:object |
+| **GET** `/panama/rest/releasenotes/product/Schedule` | 1 | 200 | `_dc=1797875560680&userId=131000920309&locale=en_US&webKey=xtm20260814115234xx1` | - | JSON keys: data:object, statusCode:number, success:boolean |
+| **GET** `/panama/rest/dealerxt/{webKey}/getDealerMarketingSMSConfig` | 1 | 200 | `_dc=1797875560680` | - | JSON keys: map:object, success:boolean |
+| **GET** `/panama/rest/dealerxt/{webKey}/messageOfTheDay` | 1 | 200 | `_dc=1797875560680&locale=en_US` | - | JSON keys: backgroundColor:string, fontColor:string, messageOfTheDay:string, success:boolean |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/linkedData` | 1 | 200 | `_dc=1797875560680` | - | JSON keys: success:boolean |
+
+### Appointment lifecycle (booking + edit) (9)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/dealerxt/{webKey}/transportOptions` | 3 | 200, null | `_dc=1797874102930&customerId=58093402870&vehicleId=99126029889&page=1&start=0&limit=25&reservationId=69445857772` | - | JSON keys: success:boolean, transportationTypes:array[5] |
+| **GET** `/panama/rest/dealerxt/{webKey}/appointment/new/info` | 1 | 200 | `_dc=1797874102931&appointmentDate=2026-12-21` | - | JSON keys: success:boolean, canUserAdjustDuration:boolean |
+| **GET** `/panama/rest/dealerxt/{webKey}/operatingTimeslots` | 3 | null, 200 | `_dc=1797874103464&selectedDate=2026-12-21` | - | JSON keys: timeSlots:array[39], date:string, success:boolean |
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/advisors/availability` | 3 | 200, null | - | form: locale=en_US; totalTimeInMins=20; transportationType=0; customerId=58093402870; vehicleId=99126029889; maintenanceSvcIds=18096359; isExtendedHrAppt=false | JSON keys: selectedAdvisorId:string, randomAdvisor:boolean, anySelected:boolean, lastAdvisorId:string, preferredAdvisor:boolean, teamGreeterMap:object, success:boolean |
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/timeslots` | 3 | null | `_dc=1797874226830` | form: locale=en_US; selectedDate=2026-12-21; totalTimeInMins=20; transportationType=0; customerId=58093402870; vehicleId=99126029889; maintenanceSvcIds=18096359; page=1; start=0; limit=25 | no response captured (status null / in-flight) |
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/timeslot/availability` | 4 | null, 200 | - | JSON: locale=en_US; selectedDate=2026-12-21 14:00:00; totalTimeInMins=20; transportationType=0; customerId=58093402870; vehicleId=99126029889; maintenanceSvcIds=18096359; overridedForETA=false | JSON keys: nonAvailReasons:array[2], success:boolean |
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/create` | 1 | 200 | - | form: rawDeepLinkData=; customerId=58093402870; vehicleId=99126029889; advisorId=50006048660; teamId=90000050466; isPreferredAdvisor=false; emailConfirmationReqd=true; appraisalRequested=false; selectedDateAndTime=2026-12-22 14:00:00; transportationType=0; isCallCenterAppointment=false; timeElapsed=992; dmsNotes=; priv | JSON keys: apptDateTime:string, confKey:string, infoCodes:array[0], reservationId:number, success:boolean |
+| **GET** `/panama/rest/user/{userId}/dealer/{webKey}/bookingStats` | 1 | null | `_dc=1797875100168&appointmentId=69445914235&selectedDate=2026-12-22&userId=131000920309&webKey=xtm20260814115234xx1` | - | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/dealerxt/{webKey}/appointment/{confKey}/detailsByConfKey` | 2 | 200 | `_dc=1797875373675&locale=en_US&userId=131000920309&id=` | - | JSON keys: appointmentDetail:object, canUserAdjustDuration:boolean, canUserCancelAppointment:boolean, canUserEditAppointment:boolean, canUserModifyApptStatus:boolean, canUserModifyDMSAppointment:boolean, canUserRemoveRO:boolean, infoCodes:array[0], success:boolean |
+
+### Customer (6)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/search` | 1 | 200 | `_dc=1797874097248&limit=500&searchText=Happe&searchType=1&includeInactiveVehicles=false&includeInactiveCustomers=false&locale=en_US&userId=131000920309&page=1&start=0` | - | JSON keys: success:boolean, isMoreResults:boolean, customers:array[2] |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/{personId}/upcomingAppointments` | 6 | 200 | `_dc=1797874097403&vehicleId=99126029889&excludeApptId=` | - | JSON keys: success:boolean, appointments:array[1] |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/{personId}/getCustomer` | 3 | 200 | `_dc=1797874102929&id=` | - | JSON keys: success:boolean, customers:object |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/getCustomerMktSMSOptInPref/{personId}` | 3 | 200, null | `_dc=1797874103076` | - | JSON keys: success:boolean, data:object |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/{personId}/logs/priorityNotes` | 3 | 200, null | `_dc=1797874103076&page=1&start=0&limit=25` | - | JSON keys: success:boolean, activityLogResults:array[0] |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/getVehicleMileage` | 3 | 200 | `_dc=1797874103079&vehicleId=99126029889&customerId=58093402870` | - | JSON keys: success:boolean, value:string |
+
+### Vehicle / VIN (6)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `xmmext-prod.xtimeapps.xtime.com``/oe/getVehicleImage` | 3 | null | `make=TOYOTA&model=CAMRY&year=2014&countryCode=US` | - | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/vehicles/make/{make}/variant/{variant}/model/{model}/year/{year}/trims` | 5 | 200, null | `_dc=1797874102930&webKey=xtm20260814115234xx1&locale=en_US&scheduledOnly=0&page=1&start=0&limit=25` | - | JSON (truncated at 4000 chars) |
+| **GET** `/panama/rest/vehicles/dealer/{webKey}/vehicleId/{vehicleId}/registrationDate` | 3 | 200 | `_dc=1797874102930&vin=2T3P1RFV6PC335838` | - | JSON keys: key:string, statusCode:number, success:boolean |
+| **POST** `/panama/rest/vehicles/allMake/{make}/years` | 2 | null | `_dc=1797874103493` | form: scheduledOnly=0; webKey=xtm20260814115234xx1; page=1; start=0; limit=25 | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/vehicle/webKey/{webKey}/make/{make}/year/{year}/models` | 2 | null | `_dc=1797874103955&page=1&start=0&limit=25` | - | no response captured (status null / in-flight) |
+| **GET** `/panama/rest/vehicles/makes` | 1 | 200 | `_dc=1797875560802&webKey=xtm20260814115234xx1&page=1&start=0&limit=25` | - | JSON keys: key:string, makes:array[104], statusCode:number, success:boolean |
+
+### Services catalog (3)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/services/vehicle/{vin}/recommended` | 5 | 200, null | `_dc=1797874102930&make=TOYOTA&day=2026/12/21&variant=TOYOTAUSA_ENH2&webkey=xtm20260814115234xx1&isDP7Request=true&willRetry=true&locale=en_US&vehicleId=99126029889&personId=58093402870&page=1&start=0&limit=25` | - | JSON keys: declinedServices:array[0], declinedServicesEnabled:boolean, declinedServicesPlaceHolderId:number, deferredServices:array[0], key:string, opCodes:string, recallInfo:object, statusCode:number, success:boolean, vin:string |
+| **POST** `/panama/rest/services/dealer/{webKey}/variant/{variant}/make/{make}/model/{model}/year/{year}/servicepoints/mileagesNew` | 3 | 200, null | - | form: drivingCondition=Normal; locale=en_US; variant=TOYOTAUSA_ENH2; trim=XLE; engineType=I4; engineSize=2.5L; driveType=AWD; transmissionType=Automatic; vin=2T3P1RFV6PC335838; regDate=2023-01-01; metaVehicleId=77000734077 | JSON keys: key:string, menuSelections:array[24], statusCode:number, success:boolean |
+| **POST** `/panama/rest/services/dealer/{webKey}/make/{make}/model/{model}/year/{year}/unscheduledservices/kind/all` | 3 | null | `_dc=1797874103238` | form: variant=TOYOTAUSA_ENH2; locale=en_US; drivingCondition=Normal; mileage=45447; consumerBookableOnly=false; metaVehicleId=77000734077; trim=XLE; engineType=I4; engineSize=2.5L; driveType=AWD; transmission=Automatic; page=1; start=0; limit=25 | no response captured (status null / in-flight) |
+
+### Ledger / workbook (2)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/ledger/appointments` | 2 | null, 200 | `_dc=1797875358174&startDate=2026-12-21&endDate=2026-12-22&tokenId=8008841787&locale=en_US&includeCancelledAppts=true&userId=131000920309&page=1&start=0&limit=25&group=[{"property":"attendanceStatus","directi&sort=[{"property":"attendanceStatus","directi` | - | JSON (truncated at 4000 chars) |
+| **GET** `/panama/rest/ledger/carryover/list` | 2 | null, 200 | `_dc=1797875358175&currentDealerDate=2026-12-21&reconFlow=true&page=1&start=0&limit=25` | - | JSON keys: success:boolean, carryOverAppointments:array[0] |
+
+### Reports (1)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **GET** `/panama/rest/dealerxt/{webKey}/asrestimate/quoteStatus` | 1 | 200 | `_dc=1797875561026&startDate=2026-12-21&endDate=2026-12-22` | - | JSON keys: success:boolean |
+
+### Misc / integrations (2)
+
+| Method + path | calls | status | query params (first-seen examples) | request body keys=examples | response shape |
+|---|---|---|---|---|---|
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/getGmRewardsInfo` | 2 | null | - | JSON: email=BETHANY.HAPPE@GMAIL.COM | no response captured (status null / in-flight) |
+| **POST** `/panama/rest/dealerxt/{webKey}/attribute/getAttributes` | 2 | null | - | JSON: properties=["DECLINED_SVC_REMOVAL_REASON_NEEDED","DECLINED_SVC_REMOVAL_ | no response captured (status null / in-flight) |
+
+## 2. Contract details (exact bodies)
+
+### 2.1 `POST /panama/rest/dealerxt/{webKey}/appointment/create` - the one captured write
+
+Content-Type: `application/x-www-form-urlencoded`. Full decoded field list in capture order:
+
+| field | value |
+|---|---|
+| `rawDeepLinkData` | - |
+| `customerId` | `58093402870` |
+| `vehicleId` | `99126029889` |
+| `advisorId` | `50006048660` |
+| `teamId` | `90000050466` |
+| `isPreferredAdvisor` | `false` |
+| `emailConfirmationReqd` | `true` |
+| `appraisalRequested` | `false` |
+| `selectedDateAndTime` | `2026-12-22 14:00:00` |
+| `transportationType` | `0` |
+| `isCallCenterAppointment` | `false` |
+| `timeElapsed` | `992` |
+| `dmsNotes` | - |
+| `privateNote` | - |
+| `requestedCallback` | `false` |
+| `drivingCondition` | `Normal` |
+| `repairServices` | `[]` |
+| `autoRecallSvcInfo` | - |
+| `maintenanceServices` | `[{"id":18096359}]` |
+| `globalRepairServices` | `[]` |
+| `valetDetails` | `{}` |
+| `customerEmail` | `BETHANY.HAPPE@GMAIL.COM` |
+| `hasNoEmail` | `false` |
+| `useEmail` | `true` |
+| `isExtendedHrApt` | `false` |
+| `isOverrideTimeSlot` | `true` |
+| `totalSvcTimeInMins` | `20` |
+| `promisedDateTime` | `2026-12-22 17:00:00` |
+| `completedTime` | - |
+| `notificationMobilePhone` | `5153437601` |
+| `sendSmsRemainders` | `true` |
+| `isOverrideWaiter` | `false` |
+| `sendEmailRemainders` | `true` |
+| `rcOverriddenById` | `93014135121` |
+| `declinedServices` | `[]` |
+| `userId` | `131000920309` |
+| `locale` | `en_US` |
+
+Response (200):
+
+```json
+{"apptDateTime":"2026-12-22 14:00:00","confKey":"X05JKP3VF0","infoCodes":[],"reservationId":69445914235,"success":true}
+```
+
+Field semantics read off the bundle (`NewAppointment` create builder): `rawDeepLinkData` (deeplink passthrough), `customerId`=`personId`, `vehicleId`, `advisorId`, `teamId` (team bucket of the advisor from advisors/availability), `isPreferredAdvisor`, `emailConfirmationReqd`, `appraisalRequested`, `selectedDateAndTime`=`Y-m-d H:i:s`, `transportationType` (0=drop off,1=wait,2=loaner,3=shuttle,5=valet), `isCallCenterAppointment`, `timeElapsed` (seconds spent on the form), `dmsNotes`, `privateNote`, `requestedCallback`, `drivingCondition` (`Normal`), `repairServices`/`maintenanceServices`/`globalRepairServices` (JSON arrays of `{id}`), `autoRecallSvcInfo`, `valetDetails` (`{}`), `customerEmail`, `hasNoEmail`, `useEmail`, `isExtendedHrApt`, `isOverrideTimeSlot` (true when the slot `isOverridable()` or timeslot was auto-selected), `totalSvcTimeInMins`, `promisedDateTime`, `completedTime`, `notificationMobilePhone`, `sendSmsRemainders`, `isOverrideWaiter`, `sendEmailRemainders`, `rcOverriddenById`, `declinedServices`, `userId`, `locale`.
+
+### 2.2 `POST /panama/rest/dealerxt/{webKey}/appointment/timeslot/availability` (JSON body)
+
+Request body (identical for all 4 captured calls):
+```json
+{"locale":"en_US","selectedDate":"2026-12-22 14:00:00","totalTimeInMins":20,"transportationType":0,"customerId":58093402870,"vehicleId":"99126029889","maintenanceSvcIds":"18096359","overridedForETA":false}
+```
+Response (200, both successful captures identical):
+```json
+{"nonAvailReasons":[{"errorCode":"ERR0034","errorMsg":"The day does not have capacity for the selected services and availability limits are not being ignored."},{"errorCode":"ERR0050","errorMsg":"There is insufficient capacity to complete the work on the chosen day. Please choose another.."}],"success":true}
+```
+`nonAvailReasons[].errorCode` maps to the bundle dictionary `DP.Errors`: `ERR0034` = `dp.errors.day_doesnt_have_capacity_limits_not_ignored`; `ERR0050` = `dp.errors.insufficient_capacity_complete_work_day_chose_another`. `success:true` only means the check ran; availability is `nonAvailReasons.length === 0`.
+
+### 2.3 `GET /panama/rest/dealerxt/{webKey}/operatingTimeslots?selectedDate=YYYY-MM-DD`
+
+```json
+{"timeSlots":["07:30:00","07:45:00","08:00:00","08:15:00","08:30:00","08:45:00","09:00:00","09:15:00","09:30:00","09:45:00","10:00:00","10:15:00","10:30:00","10:45:00","11:00:00","11:15:00","11:30:00","11:45:00","12:00:00","12:15:00","12:30:00","12:45:00","13:00:00","13:15:00","13:30:00","13:45:00","14:00:00","14:15:00","14:30:00","14:45:00","15:00:00","15:15:00","15:30:00","15:45:00","16:00:00","16:15:00","16:30:00","16:45:00","17:00:00"],"date":"2026-12-22","success":true}
+```
+Slot grid is 15 minutes, 07:30 -> 17:00 for 2026-12-22. `timeSlots` = operating day template; `selectedDate=2026-12-22` on a closed day returns empty/timeSlots per dealer operating hours (`settingsDP.settings.operatingHours`).
+
+### 2.4 `POST /panama/rest/dealerxt/{webKey}/appointment/advisors/availability` (form)
+
+Form: `locale=en_US&totalTimeInMins=20&transportationType=0&customerId=58093402870&vehicleId=99126029889&maintenanceSvcIds=18096359&isExtendedHrAppt=false` (edit variant adds `appointmentId` and `selectedDateAndTime`).
+
+Response: `{selectedAdvisorId:"50006048660", randomAdvisor:false, anySelected:false, lastAdvisorId:"50006048660", preferredAdvisor:false, teamGreeterMap:{ "<teamId>":[{participantId,name,nonAvailErrorCodes[],available:true}, ...] }, success:true}`. Teams seen: 90000050190 (Amy Buelt, -999995), 90000050469 (NATHAN PUDENZ, -999996), 90000050468 (Aiden Meshulam, WAYNE THOMPSON, -999998), 90000050466 (Nathan Express 50006048650, Aiden Meshulam Exp 50006049694, Wayne Express 50006048660, -999997). Negative `participantId`s (`-999995`..`-999998`) are sentinel greeter rows ("Express"-type lanes) that exist per team and are always `available:true`.
+
+### 2.5 Other appointment-lifecycle requests captured (no response recorded)
+- `POST appointment/timeslots` form: `locale, selectedDate, totalTimeInMins, teamId, appointmentId, customerId, vehicleId, isSelectedAdvOverriden, page, start, limit`.
+- `GET operatingTimeslots?selectedDate=2026-12-22` (3x, one 200).
+- `GET /user/{userId}/dealer/{webKey}/bookingStats?appointmentId=&selectedDate=2026-12-22&userId=131000920309&webKey=...` (confirmation-page metrics loader).
+
+## 3. Static-only endpoint candidates (from `url-assignations.txt` / `proxy-urls.txt`) - all [STATIC]
+
+These 104 canonical URL templates exist in the minified ExtJS bundle (`DP.Config.XT_URL` / `XWS_URL` / `OUTBOUND_URL` all `"/panama/rest"`, `CONFIG_XWS_URL` `"/panama/config/data"`, `STATIC_HOSTING_URL` `"/panama/xtui"`) but produced **no captured call** this session. No HTTP method is encoded in the extracted expression, so none is asserted. Buckets below are keyword buckets (some entries touch two areas). `{}` marks a concatenated JS expression (`+b.webKey+`, `+a.personId+`, `a.get("reservationId")`, `DP.GlobalProperties.webkey`, ...).
+
+**Misc / assets** (4)
+
+- `dealerxt/commonconsumer/{}/auditlog/xti-consumer-360/url`
+- `dealerxt/{}/callmgmt/save`
+- `dealerxt/{}/getDeepLinkUrl`
+- `https://login{}.{}/rest/login/bridgebar`
+
+**Misc / portal / auth** (31)
+
+- `./data/menus.json`
+- `businessUser/{}/ccDealerList`
+- `dealers/{}/commsLogUrl`
+- `dealers/{}/metrics`
+- `dealers/{}/scheduling/portalInfo`
+- `dealerxt/luxe/availability`
+- `dealerxt/sms/number`
+- `dealerxt/{}/contact`
+- `dealerxt/{}/getLaunchUrl`
+- `dealerxt/{}/payment/details`
+- `dealerxt/{}/payment/reservation/{}/details`
+- `dealerxt/{}/payment/reservation{}/details`
+- `dealerxt/{}/prero/{}/details`
+- `dealerxt/{}/property/getDealerAttributes`
+- `dealerxt/{}/quote/history`
+- `dealerxt/{}/quote/{}/details`
+- `dealerxt/{}/reports/biurl`
+- `dealerxt/{}/saveContract`
+- `dealerxt/{}/twt/chat/unreadCounts/10`
+- `panama/config/data/language.json`
+- `panama/xtui/MANIFEST.MF`
+- `releasenotes/ack`
+- `releasenotes/{}`
+- `resources/gtm-mapping/{}`
+- `s3/signedurl`
+- `security/logout`
+- `test-data/callList/callListCategories.json`
+- `user`
+- `user/checkUserAndPermissions`
+- `user/dealer/{}/details`
+- `user/dealer/{}/details/update`
+
+**Vehicle / VIN** (8)
+
+- `partner/dealer/{}/kengarff/make/{}/vin/{}`
+- `partner/dealer/{}/vin/{}`
+- `vehicle`
+- `vehicle/{}/update`
+- `vehicles`
+- `vehicles/dealer/{}/make/{}/model/{}/year/{}/default`
+- `vehicles/dealer/{}/vehicleId/{}`
+- `vehicles/vin/{}/decode`
+
+**Customer** (20)
+
+- `customer/vehicle/add`
+- `customer/vehicle/{}/updateDefaults`
+- `dealerxt/repairOrder/{}/details`
+- `dealerxt/{}/appointment/{}/clearRO`
+- `dealerxt/{}/appointment/{}/visitInfo`
+- `dealerxt/{}/customer/log/add`
+- `dealerxt/{}/customer/log/delete`
+- `dealerxt/{}/customer/log/edit`
+- `dealerxt/{}/customer/optOutCustomerForSMSMarketing/{}`
+- `dealerxt/{}/customer/optOutCustomerForSMSMarketing/{}/DEALER_PORTAL`
+- `dealerxt/{}/customer/sendSMSMarketingInvitation/{}?authorId={}`
+- `dealerxt/{}/customer/updateVehicleInfo`
+- `dealerxt/{}/customer/verificationCode`
+- `dealerxt/{}/customer/{}/ROHistoryTotal`
+- `dealerxt/{}/customer/{}/privacyPref`
+- `dealerxt/{}/customer/{}/sendOutBoundSMS`
+- `dealerxt/{}/customer/{}/update/state/{}`
+- `dealerxt/{}/customer/{}/vin/{}/roHistory`
+- `promotions/dealer/{}/customer/{}/vin/{}`
+- `{}/dealerxt/{}/customer/{}/reservationList`
+
+**Ledger / workbook** (5)
+
+- `dealerxt/{}/appointment/ledgerDetails`
+- `ledger/appointment/{}/manualNotification`
+- `ledger/appointments/grouped`
+- `ledger/appointments/unreadSMSCount`
+- `ledger/monthViewData`
+
+**Services catalog** (4)
+
+- `services`
+- `services/dealer/{}/declinedServices`
+- `services/dealer/{}/declinedServices/delete`
+- `services/dealer/{}/variant/{}/make/{}`
+
+**Appointment lifecycle / capacity** (17)
+
+- `dealerxt/{}/appointment/createFsaLeadAppt`
+- `dealerxt/{}/appointment/new/user/preference`
+- `dealerxt/{}/appointment/partsShippngInfo/vin/{}`
+- `dealerxt/{}/appointment/softRegisterGmRewards`
+- `dealerxt/{}/appointment/{}`
+- `dealerxt/{}/appointment/{}/durationCarryOverDetails`
+- `dealerxt/{}/appointment/{}/notes/update`
+- `dealerxt/{}/appointment/{}/reduced`
+- `dealerxt/{}/appointment/{}/update`
+- `dealerxt/{}/appointment/{}/updatePromiseTime`
+- `dealerxt/{}/appointment/{}/updateReservationStatus`
+- `dealerxt/{}/capacityUsage`
+- `dealerxt/{}/carryover/{}/createOrUpdate`
+- `dealerxt/{}/carryover/{}/saveDurationCarryOver`
+- `dealerxt/{}/carryover/{}/skills/carryover`
+- `dealerxt/{}/carryover/{}/skills/carryover/save`
+- `rest/dealerxt/{}/carryover/{}/details`
+
+**Outbound (call lists / promotions)** (15)
+
+- `dealerCode/{}/initialize`
+- `opportunity/dealer/{}/todayOpportunity`
+- `outbound/closeTaskWithReason/{}/{}/{}`
+- `outbound/dealerCode/{}/programs/categories`
+- `outbound/dealerCode/{}/tasks/bulkReassignment`
+- `outbound/dealerCode/{}/tasks/{}`
+- `outbound/getCategories/{}`
+- `outbound/getEligiblePromotionForDashboard/{}`
+- `outbound/reassignAudience/{}/{}`
+- `outbound/searchCustomer/{}`
+- `outbound/searchTask/{}?wk={}`
+- `outbound/sendEmail`
+- `outbound/updateAudience/{}`
+- `outbound/updateAudienceStatus/{}/{}/{}`
+- `outbound/validateAnonymousPromotionForDealer/{}`
+
+Truncation note: the scan cut a few expressions mid-string in the source file (`dealerxt/{}/appointment/{}` from `.../appointment/"{id}"/updateReserv...`, `dealerxt/{}/payment/reservation{}/details` vs `.../reservation/{}/details` are the same call site). Treat those as the same endpoint.
+
+Also static and worth recording: portal/asset fetches `./data/menus.json`, `buildNumber.txt`, `resources/gtm-mapping/{a}`, `resources/tinymce-editor/tinymce/tinymce.min.js`, `tinymce/tinymce.min.js`, `{host}/rest/environment/uiconfig` vs `/oe/rest/environment/uiconfig`, `{host}/rest/services/printreporturl/2` vs `/oe/rest/services/printreporturl/2`, `https://login{suffix}.{host}/rest/login/bridgebar`, `/panama/rest/user/checkUserAndPermissions`, `/panama/rest/vehicles`, `/panama/rest/services`, `/panama/rest`.
+
+## 4. Static candidates that corroborate observed endpoints (29 of 134)
+
+These 29 static expressions resolve to the same canonical paths as observed calls (path match only; method from the capture):
+
+- `app/config`
+- `commonxt/buildVersion`
+- `commonxt/{}/favoritelinks`
+- `dealers/{}/companyProperty`
+- `dealers/{}/data`
+- `dealers/{}/supportedMakes`
+- `dealerxt/{}/appointment/advisors/availability`
+- `dealerxt/{}/appointment/create`
+- `dealerxt/{}/appointment/getGmRewardsInfo`
+- `dealerxt/{}/appointment/new/info`
+- `dealerxt/{}/appointment/timeslot/availability`
+- `dealerxt/{}/asrestimate/quoteStatus`
+- `dealerxt/{}/attribute/details`
+- `dealerxt/{}/attribute/getAttributes`
+- `dealerxt/{}/customer/getCustomerMktSMSOptInPref/{}`
+- `dealerxt/{}/customer/getVehicleMileage`
+- `dealerxt/{}/customer/linkedData`
+- `dealerxt/{}/customer/{}/upcomingAppointments`
+- `dealerxt/{}/getDealerMarketingSMSConfig`
+- `dealerxt/{}/inboundCallLists`
+- `dealerxt/{}/messageOfTheDay`
+- `dealerxt/{}/operatingTimeslots`
+- `releasenotes/product/Schedule`
+- `services/vehicle/{}/recommended`
+- `user/{}/dealer/{}/bookingStats`
+- `v1/svpInfo`
+- `vehicles/dealer/{}/vehicleId/{}/registrationDate`
+- `vehicles/make/{}/variant/{}/model/{}/year/{}/trims`
+- `vehicles/makes`
+
+## 5. Counts
+
+- Captured calls: 94 (58 x HTTP 200, 36 x status null).
+- Distinct observed endpoints (method + normalized path): **47**.
+- Static-only candidate templates: **104** (after collapsing 2 truncated duplicates; 105 before).
+- Static expressions that corroborate an observed path: **29**.
+- Total distinct canonical paths seen (observed + static-only): 47 + 104 = 151.
+- Deep-links / portal/asset literals outside the REST namespace: also listed (menus.json, buildNumber.txt, MANIFEST.MF, language.json, printreporturl, bridgebar, uiconfig).
