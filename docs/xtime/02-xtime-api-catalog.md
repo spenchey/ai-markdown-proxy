@@ -499,3 +499,21 @@ Key learnings:
 - Routes driven live: **28 of 30** (only callListDetails and convertlead remain static-only - both need outbound data that this dealer's empty call list does not have).
 - Observed endpoint templates: 72 + ~43 probed paths = **~115** distinct method+path observations (probe rows include paths that were static candidates; a few returned method-not-allowed, recorded above).
 - Remaining static-only candidates are mostly outbound writes, SMS sends, quote/prero/payment sub-details and carryover writes.
+
+### 8.1 Residual probe round
+
+| Method | path | status | response / note |
+|---|---|---|---|
+| GET | `businessUser/SHeywood10687/ccDealerList` | 200 | {"message":"startDate is invalid","statusCode":1,"success":false} (needs startDate param) |
+| GET | `dealerxt/commonconsumer/58093402870/auditlog/xti-consumer-360/url` | 200 | {"success":false,"message":"No ccId found with personId=58093402870"} |
+| GET | `dealerxt/xtm20260814115234xx1/twt/chat/unreadCounts/10` | 404 | 404 Not Found (path missing a prefix/param) |
+| GET | `outbound/getCategories/XTM20260814115234XX1` | 200 | {"headers":{},"body":null,"statusCodeValue":410,"statusCode":"GONE"} |
+| GET | `outbound/searchCustomer/XTM20260814115234XX1` | 405 | 405 -> POST |
+| GET | `outbound/searchTask/XTM20260814115234XX1?wk=xtm20260814115234xx1` | 405 | 405 -> POST |
+| GET | `dealerCode/XTM20260814115234XX1/initialize` | 404 | 404 |
+| GET | `services/dealer/xtm20260814115234xx1/variant/TOYOTAUSA_ENH2/make/TOYOTA` | 404 | 404 |
+| GET | `s3/signedurl` | 200 | {"statusCode":0,"success":true} |
+| GET | `vehicles | vehicle | user | services` | 404 | 404 (need concrete path) |
+| GET | `/panama/config/data/language.json` | 200 | language list JSON (en_AU, en_CA, fr_CA, ...) |
+| GET | `/panama/xtui/MANIFEST.MF` | 200 | Manifest-Version: 1.0 / Build-Jdk-Spec: 1.8 / Xtime BOM, jenkins job 1271 |
+| GET | `.../test-data/callList/callListCategories.json` | 200 | {"success":true,"category":[{"id":1,"name":"All Categories","type":"callList","entityCount":...}]} |
