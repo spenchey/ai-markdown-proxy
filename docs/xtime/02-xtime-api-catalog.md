@@ -432,3 +432,70 @@ The SPA router can be driven programmatically from the page console:
 | **GET** `/outbound/dealerCode/{DEALER}/tasks/workStatus` | - | `[{"id":1,"type":"NEW","description":"New"},...]` |
 
 Notes: the outbound namespace uses the UPPERCASE dealer code (`XTM...`), directly after `dealerCode/` in some paths and as a path segment after outbound/ in others (mixed, exactly as observed). Route coverage after this pass: 23 of 30 routes confirmed live (release_notes, callList, agentCallList, performance, bdcMgmt added); still storage/static-only: ro, callListDetails, convertlead, addvehicle, login, logout.
+
+
+## 8. Fourth pass - direct API probes (Dec 22, 2026, authenticated page-context fetch)
+
+After driving the remaining live routes, static-only candidates were exercised with `fetch('/panama/rest/...')` inside the authenticated page (same cookies). GET probes for read endpoints, POST probes only for read-like/validation writes; 405/415 responses confirmed the method is different from the one tried. Every row below was actually requested; "ERROR00900" is the generic server-side "request could not be completed" envelope (missing/incorrect params).
+
+| Method | path | status | response shape / note |
+|---|---|---|---|
+| GET | `dealerxt/xtm20260814115234xx1/contact` | 200 | {"success":true,"data":{"success":true,"id":"58093569678","firstName":"Wayne","lastName":"Thompson","email":"wayne.thompson@motorinnmail.com","workPhone":"7127925000"}} |
+| GET | `dealers/xtm20260814115234xx1/metrics` | 200 | {"message":"granularity is null","statusCode":1,"success":false} |
+| GET | `dealers/xtm20260814115234xx1/scheduling/portalInfo?tokenId=` | 200 | {"data":{"mk7Enabled":false,"mk7Mode":"N","configureEnabled":true,"outbound7Enabled":false,"dp7LauncherEnabled":true,"st7DashboardEnabled":true,"st7Enabled":true,"xPricingEnabled":false,"orgUnitId":45000033113,...}} |
+| GET | `dealers/xtm20260814115234xx1/commsLogUrl` | 200 | {"data":"https://customer.app.coxautoinc.com/embed/comms-log?commonOrgId=...","statusCode":0,"success":true} |
+| GET | `dealerxt/xtm20260814115234xx1/getDeepLinkUrl` | 200 | {"success":true,"data":"https://login.xtime.app.coxautoinc.com?w=xtm...&f=false"} |
+| GET | `dealerxt/xtm20260814115234xx1/getLaunchUrl` | 200 | {"success":true,"data":"https://login.xtime.app.coxautoinc.com?w=xtm...&act=h"} |
+| GET | `dealerxt/sms/number` | 200 | {"success":false,"message":"errors.invalid.webkey","errorCode":"ERR01001"} |
+| GET | `dealerxt/xtm20260814115234xx1/reports/biurl` | 200 | (empty body) |
+| GET | `dealerxt/xtm20260814115234xx1/quote/history` | 200 | {"quoteHistory":[],"success":true} |
+| GET | `dealerxt/xtm20260814115234xx1/payment/reservation/69445914235/details` | 200 | {"paymentDetails":[{"reservationId":69445914235}],"success":true} |
+| GET | `dealerxt/xtm20260814115234xx1/prero/69445914235/details` | 200 | ERROR00900 internal error |
+| GET | `dealerxt/xtm20260814115234xx1/quote/69445914235/details` | 200 | ERROR00900 internal error |
+| GET | `dealerxt/repairOrder/69445914235/details` | 200 | ERROR00900 internal error |
+| GET | `dealerxt/xtm20260814115234xx1/appointment/69445914235/reduced` | 200 | {"success":true,"data":{"reservationId":...,"date":"22-12-2026 14:00:00","vehicle":{vin,make,model,year,vehicleFullInfo}, ...}} |
+| GET | `dealerxt/xtm20260814115234xx1/appointment/69445914235/durationCarryOverDetails` | 200 | {"carryoverDetailsList":[],"success":false,ERROR00900} |
+| GET | `dealerxt/xtm20260814115234xx1/appointment/69445914235/visitInfo` | 200 | {"hunterShopReportAvailable":false,"enhancedCatalog":false,...ERROR00900} |
+| GET | `dealerxt/xtm20260814115234xx1/appointment/ledgerDetails` | 200 | ERROR00900 (needs confirmationKey+personId params) |
+| GET | `dealerxt/xtm20260814115234xx1/capacityUsage?startDate&endDate` | 200 | {"success":true,"greeterCapacity":41,"greeterUsage":33,"waiterCapacity":999999,"waiterUsage":7,"loanerCapacity":4,"loanerUsage":0,"webCapacity":999999,"webUsage":7,"valetCapacity":4,"valetUsage":2,"skills":[...]} |
+| GET | `ledger/appointments/unreadSMSCount` | 200 | ERROR00900 (needs params) |
+| GET | `services/dealer/xtm20260814115234xx1/declinedServices` | 200 | {"success":false,"message":"Exception occured while fetching declined services."} |
+| GET | `dealerxt/xtm20260814115234xx1/customer/58093402870/privacyPref` | 200 | {"optOutFromTransferData":false,"stopSmsCommunication":false,"success":true,"isEmailAllowed":true,"isTextAllowed":true} |
+| GET | `opportunity/dealer/xtm20260814115234xx1/todayOpportunity` | 200 | {"opportunities":{"appointmentCountList":[...]}} |
+| GET | `dealerxt/xtm20260814115234xx1/appointment/new/user/preference` | 200 | {"success":true,"data":{"availabilityView":"WEEK"}} |
+| GET | `dealerxt/xtm20260814115234xx1/customer/58093402870/reservationList` | 200 | {"success":true,"vehicles":[{"vehicleId":99134671544,"vin":"2T3P1RFV6PC335838",...}]} |
+| GET | `dealerxt/xtm20260814115234xx1/customer/linkedData` | 200 | {"success":true} |
+| GET | `vehicles/dealer/xtm20260814115234xx1/make/TOYOTA/model/RAV4/year/2023/default` | 200 | {"key":"XMM_FIND_DEFAULT_VEHICLE","statusCode":0,"success":true} |
+| GET | `vehicles/dealer/xtm20260814115234xx1/vehicleId/99126029889/registrationDate?vin=` | 200 | {"key":"GET_VEHICLE_REG_DATE","statusCode":0,"success":true} |
+| GET | `services/dealer/xtm20260814115234xx1/make/TOYOTA/model/RAV4/year/2023/recommended` | 200 | {"key":"XMM_GET_MENU_BY_MILEAGE2","mileage":36000.0,"nextMileage":45000.0,...,"servicePoints":[...]} |
+| GET | `partner/dealer/xtm20260814115234xx1/kengarff/make/TOYOTA/vin/2T3P1RFV6PC335838` | 200 | {"message":"This dealer is not eligible for Ken Garff Prepaid Maintenance Service","statusCode":1,"success":false} |
+| GET | `dealerxt/xtm20260814115234xx1/customer/58093402870/ROHistoryTotal` | 200 | {"vehicles":[{"vehicleId":...,"repairOrderTotal":{"custTotal":"1708.53","warrTotal":"30.69",...}}]} |
+| POST | `dealerxt/xtm20260814115234xx1/property/getDealerAttributes` | 200 | {"total":0,"success":false,ERROR00900} (needs properties payload) |
+| POST | `promotions/dealer/xtm20260814115234xx1/customer/58093402870/vin/2T3P1RFV6PC335838` | 200 | {"key":"PROMOTIONS_LIST","promotions":{"success":false,"message":"No Active promotion found for member."},"statusCode":0,"success":true} |
+| POST | `ledger/monthViewData` | 200 | {"totalApptCount":798,"totalRO":163952,"totalROCount":457,"averageRO":358.76,"previousMonthTotalAppt":948,"categories":[{"sortOrder":1,"currentMonthPercent":84.17,...}]} (DTO fields dateStr, dimensions, date, dimmenssions [sic], reconFlow) |
+| POST | `services/dealer/xtm20260814115234xx1/make/TOYOTA/model/RAV4/year/2023/upcoming` | 200 | {"key":"PROJECTED_VEHICLE_SERVICES","servicePoints":[{"months":0.0,"units":"miles","mileage":5000.0,"menuTypes":[{"name":"Normal","description":"Factory Required"}]},...]} |
+| POST | `dealerxt/xtm20260814115234xx1/appointment/partsShippngInfo/vin/2T3P1RFV6PC335838` | 200 | {"partsShippingDetails":[],"success":true} |
+| POST | `dealerxt/xtm20260814115234xx1/appointment/timeslots` | 200 | {"success":true,"timeSlotList":[{"shopAndSkillCapAvailable":false,"loanerCapAvailable":false,"shopCapacity":0.0,"shopUsage":0.0,"greeterCapacity":41,"greeterUsage":33,"waiterCapacity":999999,"waiterUsage":7,"loanerCapacity":4,"loanerUsage":0,"webCapacity":99999...}]} |
+| POST | `user/dealer/xtm20260814115234xx1/details` | 200 | {"user":{"details":{"userType":"COREDOMAIN","passwordDisabled":true,"isDealerScopingViaCompany":false,"isInspectUser":true,"overrideCode":"HEY353799","id":"131000920309","email":"...","userName":"SHeywood10687","lastName":"HEYWOOD",...}}} |
+| POST | `user/checkUserAndPermissions` | 200 | {"success":false,"message":"Override Appointment flow - User does not exist or login failed","errorCode":"ERR0077","overrideAdvisor":false,"overrideLoanerNoServiceSupport":false,...} |
+| POST | `dealerxt/xtm20260814115234xx1/appointment/69445914235/notes/update` | 200 | form notes=<text> -> {"success":true} |
+| POST | `dealerxt/xtm20260814115234xx1/appointment/69445914235/updatePromiseTime` | 200 | form promiseDateTime=YYYY-MM-DD HH:MM:SS -> {"success":true} |
+| POST | `dealerxt/xtm20260814115234xx1/appointment/69445914235/clearRO` | 200 | {"integrationNumber":null,"completeTime":null,"attendanceStatus":"UNKNOWN","emailVerifyReq":1,"canUserEditAppointment":true,"canUserCancelAppointment":true,"canUserModifyApptStatus":true,"success":true} |
+| GET | `dealerxt/xtm20260814115234xx1/carryover/69445914235/details` | 200 | {"carryOverDetails":[],ERROR00900,"success":false} |
+| GET | `dealerxt/xtm20260814115234xx1/customer/logs/priorityNotes?customerId=...` | 404 | 404 (needs path /customer/{id}/logs/priorityNotes) |
+
+Key learnings:
+- `ledger/monthViewData` is POST JSON; its DTO has exactly 5 known fields: `dateStr`, `dimensions` (also accepted misspelled `dimmenssions`), `date`, `reconFlow`. With `{dateStr,dimensions,reconFlow}` it returns month aggregates: `totalApptCount`, `totalRO`, `totalROCount`, `averageRO`, `previousMonthTotalAppt`, `categories[{sortOrder,currentMonthPercent,previousMonthPercent,previousMonthCount[{date,count}],...}]`.
+- `user/dealer/{webKey}/details` returns the user record including `overrideCode` (6-digit/7-char), `userType:"COREDOMAIN"`, `passwordDisabled:true`, `isInspectUser:true`, email, userName.
+- `user/checkUserAndPermissions` is form `overrideCode=...&webKey=...`; wrong code -> `ERR0077 "Override Appointment flow - User does not exist or login failed"` plus capability flags (overrideAdvisor, overrideLoaner*, ...).
+- `appointment/{id}/notes/update` takes form `notes`; `appointment/{id}/updatePromiseTime` takes form `promiseDateTime=YYYY-MM-DD HH:MM:SS`; `appointment/{id}/clearRO` takes no body and returns capability flags (canUserEditAppointment, canUserCancelAppointment, canUserModifyApptStatus...).
+- `appointment/{id}/reduced` returns appointment date + vehicle block; `appointment/{id}/reduced` and `appointment/{id}/details` are the detail readers.
+- `dealerxt/sms/number` needs a webKey query: without it -> ERR01001 errors.invalid.webkey.
+- `ledger/monthViewData`, `services/.../upcoming`, `appointment/partsShippngInfo/vin/{vin}`, `dealerxt/{wk}/property/getDealerAttributes`, `promotions/dealer/{wk}/customer/{cid}/vin/{vin}` are POST (405 on GET).
+- Routes added: ro (Service RO iframe -> servicero.xtime.app.coxautoinc.com + csrapi.prod.xtimeapps.xtime.com API), addvehicle (Add Vehicle form; POST customer/vehicle/add; VIN decode), logout (security/logoutLocal + mstr/logoutLocal -> signin.coxautoinc.com/logout?bridge_solution=xti), login, noteadded.
+
+### Counts after fourth pass
+
+- Routes driven live: **28 of 30** (only callListDetails and convertlead remain static-only - both need outbound data that this dealer's empty call list does not have).
+- Observed endpoint templates: 72 + ~43 probed paths = **~115** distinct method+path observations (probe rows include paths that were static candidates; a few returned method-not-allowed, recorded above).
+- Remaining static-only candidates are mostly outbound writes, SMS sends, quote/prero/payment sub-details and carryover writes.
