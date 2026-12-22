@@ -531,3 +531,14 @@ Key learnings:
 
 - Routes: **30 of 30 confirmed live**.
 - All UI-driven flows, router-driven views and authenticated probes are documented above; the remaining static-only names in 02 §3 are write paths (SMS send, opt-out, carryover create/save, outbound writes, FSA lead appt, GM rewards soft-register, saveContract, manualNotification, outbound sendEmail/updateAudience/reassign/closeTask) that were not fired to avoid mutating dealer data.
+
+## 10. Consumer scheduling page peek (consumer.xtime.com) - Dec 22, 2026
+
+`GET https://consumer.xtime.com/scheduling/?webKey=xtm20260814115234xx1` -> 200, 112,615 B HTML (React consumer app), server-inlined `dealerData` and meta:
+
+- `xtime:gitBranch=consumer8-8.47.0`, `xtime:gitCommitSha=726fb719d661e387bfec24b9a2117c7407adb391`, `xtime:releaseNumber=8.47.0`, `xtime:buildNumber=2799`, `xtime:dealerType=xd`, `xtime:consumerEndpoint=x5con.xtime.com`
+- static assets hosted at `https://consumer8x5.xtime.com` (`main.Dj5_-Fh6.chunk.js`, `gaCidBridge.js`), plus GTM `UA-118874632-1`, Google platform.js
+- inlined `dealerData.dlrLoadConfig`: `xmmExternalHost=https://xmmext-prod.xtimeapps.xtime.com`, `dlrTheme=toyotausa`, `c8DlrBackgroundImage=//media.xtime.com/consumer/backgrounds/USAToyotaBackground20191.jpg`, `recaptchaSiteKey=6LdjljodAAAAAK5lxlrZFDtAHbiIj9jmrlgBQ7r4`, `companies[]` (GM-DTAP, TOYOTA/OEM, FLAI_SCHEDULING_API, XTIME, SCI, SERVICEPRO, DEALERTIRE, ...)
+- dealer record shown in dealerData: orgUnitId 45000033113, name MOTOR INN OF CARROLL, subdomain x5.xtime.com
+- This consumer app is a separate React bundle (consumer8 8.47.0) from the dealer SPA; its own API base (`x5con.xtime.com`) was not walked further (out of scope of the dealer app).
+
