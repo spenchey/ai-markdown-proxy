@@ -28,7 +28,7 @@ Every route value is `{controller:"...", pageId:"...", defaultConf:{routeFn:"...
 |---|---|---|---|---|---|
 | `#DP/login` | `Login` | - | Session bootstrap / deep-link landing (Login controller). Inbound deep-link hooks: initDashboard, deepLinkToCustomerSearch, deepLinkToMakeAppointmentForm, deepLinkSearchCustomers, deepLinkShowTimelineScreen, onCustomer360FromLogin, showNavigationForLedger. | [STATIC] |  |
 | `#DP/dashboard` | `Navigation` | `/d7/scheduler/dashboard` | Dealer scheduling dashboard (landing after login). Hosts the session bootstrap fan-out (config, dealer settings, ledger snapshot, MOTD, release-notes gate). | [OBSERVED] | Bootstrap fan-out captured immediately after login: /app/config, /v1/svpInfo, /dealers/{wk}/settingsDP, /user/scopedDealers, /cmpny/scopedCompaniesForUser, /dealerxt/{wk}/inboundCallLists, /dealerxt/{wk}/messageOfTheDay, /releasenotes/product/Schedule, /commonxt/{wk}/favoritelinks, /dealers/{wk}/supportedMakes, /dealers/{wk}/companyProperty/?p=TELEMATICS, /dealerxt/{wk}/attribute/details, /dealerxt/system/getSupportedCountryDistricts, /vehicles/makes, /dealerxt/{wk}/asrestimate/quoteStatus, /ledger/appointments, /ledger/carryover/list |
-| `#DP/twt_dashboard` | `Navigation` | `/d7/scheduler/twtdashboard` | TWT (two-way texting) dashboard: chat/message centre, unread counters (twt/chat/unreadCounts/10), privacy-verified gate. | [STATIC] |  |
+| `#DP/twt_dashboard` | `Navigation` | `/d7/scheduler/twtdashboard` | TWT (two-way texting) dashboard: chat/message centre, unread counters (twt/chat/unreadCounts/10), privacy-verified gate. | [OBSERVED] |Drive: TWT Message Center (two-way texting) opened from header .messages-count icon: filters (Advisor/Team, RO Status, Conversations, Appointments), search "name, phone#, RO#", Actions, New Message, unanswered-messages alert, conversation grid (Name/Advisor/Appt Date/RO Status/Conversations/Time). Loads chatgateway.xtime.com + login...chatEnablement.|
 | `#DP/release_notes` | `releasenotes.ReleaseNotes` | `/d7/scheduler/releasenotes` | On-demand release notes page (releasenotes/product/Schedule + releasenotes/ack). | [STATIC] |  |
 | `#DP/tour` | `Navigation` | - | Product tour / onboarding overlay (Navigation.onTour), hideOnDestroy. | [OBSERVED] |Drive: Tour overlay with Back/Next steps (Navigation.onTour).|
 | `#DP/ro` | `Navigation` | - | Repair-order view (Navigation.onRo); dealerxt/repairOrder/{id}/details, /appointment/{id}/clearRO. | [STATIC] |  |
@@ -48,8 +48,8 @@ Every route value is `{controller:"...", pageId:"...", defaultConf:{routeFn:"...
 | `#DP/customer360` | `customers.360.Customer360` | `/d7/scheduler/customer` | Customer 360 shell (customers.360.Customer360), pageId customer. | [OBSERVED] | Same captured customer endpoints (getCustomer payload: contactInfo, customerPrivacy, preferredAdvisorId, orgUnitId). customers and customer360 share pageId /d7/scheduler/customer, so the two hash states cannot be separated from network capture alone. |
 | `#DP/editvehicle` | `customer.Vehicle` | `/d7/scheduler/customer` | Edit vehicle form (customer.Vehicle.onVehicleSelected), pageId customer. | [OBSERVED] |Drive: Vehicle Edit form (color, license, mileage, VIN decode, make/year/model/trim/engine/drive/transmission, Update Vehicle).|
 | `#DP/addvehicle` | `customers.360.AddVehicle` | `/d7/scheduler/customer` | Add vehicle form (customers.360.AddVehicle.showAddVehicleModule). | [STATIC] |  |
-| `#DP/editcustomer` | `Customer360` | `/d7/scheduler/customer` | Edit customer form (Customer360.onCustomerOptionSelected). | [STATIC] |  |
-| `#DP/addnotes` | `customers.360.AddNote` | `/d7/scheduler/customer` | Add note form (customers.360.AddNote.goToAddNote). | [STATIC] |  |
+| `#DP/editcustomer` | `Customer360` | `/d7/scheduler/customer` | Edit customer form (Customer360.onCustomerOptionSelected). | [OBSERVED] |Drive: Edit Customer form (phones, email, address, preferences, privacy checkboxes, loaner/valet, portal username/password) with Save -> POST customer/{userId}/updateCustomer JSON.|
+| `#DP/addnotes` | `customers.360.AddNote` | `/d7/scheduler/customer` | Add note form (customers.360.AddNote.goToAddNote). | [OBSERVED] |Drive: Add Note form - EVENT dropdown (GENERAL / INTERNAL / CUSTOMER / SERVICE / PRIORITY NOTE), MESSAGE textarea 512 max, Save Note -> POST customer/log/add (eventType=21 for GENERAL).|
 | `#DP/communication360` | `Customer360` | `/d7/scheduler/customer` | Customer 360 > communication tab/history (Customer360.onMenuOptionSelected). | [OBSERVED] |Drive: Customer 360 tab strip clicked (SNAPSHOT/CUSTOMER/COMMUNICATION/APPOINTMENT/VISITS/VEHICLES).|
 | `#DP/noteadded` | `Customer360` | `/d7/scheduler/customer` | Post-note-save state (Customer360.notesAdded). | [STATIC] |  |
 | `#DP/appointments360` | `Customer360` | `/d7/scheduler/customer` | Customer 360 > appointments tab (Customer360.onMenuOptionSelected). | [OBSERVED] |Drive: Customer 360 APPOINTMENT tab - Upcoming/Past Appointments list with visit details.|
@@ -153,7 +153,7 @@ Below the top row: `XT.common.header.Motd` (`xt_common_header_motd`) shows Messa
 
 ## 6. Counts for this document
 
-- SPA hash routes in the route map: **30** (15 [OBSERVED] / 15 [STATIC]).
+- SPA hash routes in the route map: **30** (18 [OBSERVED] / 12 [STATIC]).
 - Distinct pageIds: **9**; routes with no pageId: 12.
 - Portal pages table: 7 rows - 5 from ground truth (`/panama/`, `/panama/dealerselector/index.html`, `/panama/extjs/scheduling/index.html`, `/panama/config/index.html`, `/panama/business/preBusinessLogout.do`) + 2 bundle-evidenced (`/panama/business/preDeeplink.do` variants, `/panama/bridge/selfReg`).
 - Consumer/external surfaces table: 13 rows.
