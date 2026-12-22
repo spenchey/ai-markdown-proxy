@@ -157,3 +157,11 @@ Transport rules: cookie-authenticated `fetch`; header `Accept: application/json`
 - Endpoints: first pass 94 calls -> 47 templates; second pass added 15 templates (appointment update/cancel/details, transportOptions, payment/details, customer log add/logs/text, updateCustomer, chatgateway set) -> 62 observed templates; 104 static-only candidates; 29 static confirmations.
 - Classes: 1,180 `Ext.define` (DP 603: 282 view, 113 model, 87 controller, 54 store, 32 util, 14 service); store-names.txt = 167 DP model+store.
 - Bundles: all-classes.js 4,318,309 B; react-bundle.js 11,390,626 B; index.html 5,029 B.
+
+
+## 9. Third pass (router-driven, Dec 22 2026)
+
+- Calling `DP.controller.Router.routeTo(route)()` from the page console switches screens without touching the URL hash (stays #DP). Some views throw `Cannot read properties of null (reading 'addCls')` after their data calls; the calls still fire.
+- Routes now confirmed live: release_notes (Update History, GET releasenotes/product/Schedule/all -> {"data":[],...}), callList, agentCallList, performance, bdcMgmt - all via UPPERCASE dealerCode outbound endpoints (see 02 section 7).
+- Routes still storage-only (need extra state or are unreachable in this dealer config): ro, callListDetails, convertlead, addvehicle, login, logout.
+- tenant oddity observed: one outbound call (assignedAgents) returned HTTP 500 HTML.
