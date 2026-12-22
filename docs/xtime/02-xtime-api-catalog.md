@@ -542,3 +542,12 @@ Key learnings:
 - dealer record shown in dealerData: orgUnitId 45000033113, name MOTOR INN OF CARROLL, subdomain x5.xtime.com
 - This consumer app is a separate React bundle (consumer8 8.47.0) from the dealer SPA; its own API base (`x5con.xtime.com`) was not walked further (out of scope of the dealer app).
 
+
+### 11.1 Customer log edit/delete (completed + test note cleaned up)
+
+| Method + path | request | response |
+|---|---|---|
+| **POST** `/panama/rest/dealerxt/{webKey}/customer/log/edit` | form `activityLogId=<id>&notes=<text>` | `{"success":true,"activityLog":{"activityLogId":2401660373,"time":"12/22/2026 09:11 CST","activityType":"CUSTOMER","eventType":"CUST_GENERAL","author":"SHeywood10687","message":"...","dbTime":"..."}}` |
+| **POST** `/panama/rest/dealerxt/{webKey}/customer/log/delete` | form `personLogId=<id>` | `{"success":true}` |
+
+Both were fired on the Dec 22 test note (activityLogId 2401660373) from 58093402870: edit set it to "RE capture test note (edited)", then delete removed it, so the customer's activity log was left clean.
