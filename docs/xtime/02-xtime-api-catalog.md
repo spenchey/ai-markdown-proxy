@@ -368,3 +368,47 @@ These 29 static expressions resolve to the same canonical paths as observed call
 - Static expressions that corroborate an observed path: **29**.
 - Total distinct canonical paths seen (observed + static-only): 47 + 104 = 151.
 - Deep-links / portal/asset literals outside the REST namespace: also listed (menus.json, buildNumber.txt, MANIFEST.MF, language.json, printreporturl, bridgebar, uiconfig).
+
+
+## 6. Second-pass observed calls (Dec 22, 2026 - live follow-up session)
+
+Captured while driving the workbook appointment card, the TWT Message Center, the Customer 360 Add Note form and the Edit Customer form. All requests carried the same cookie session (`Accept: application/json`, no auth header).
+
+### 6.1 Appointment lifecycle writes (now observed)
+
+| Method + path | request body | response |
+|---|---|---|
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/{reservationId}/update` | same form fields as create (rawDeepLinkData, customerId, vehicleId, advisorId, teamId, isPreferredAdvisor, emailConfirmationReqd, appraisalRequested, selectedDateAndTime, transportationType, isCallCenterAppointment, timeElapsed, dmsNotes, privateNote, requestedCallback, drivingCondition, repairServices[], autoRecallSvcInfo, maintenanceServices[{"id":...}], globalRepairServices[], valetDetails{}, customerEmail, hasNoEmail, useEmail, isExtendedHrApt, isOverrideTimeSlot, totalSvcTimeInMins, promisedDateTime, completedTime, notificationMobilePhone, sendSmsRemainders, isOverrideWaiter, sendEmailRemainders, rcOverriddenById, isReplaceDmsAppointment, ...) | `{"apptDateTime":"2026-12-22 14:00:00","confKey":"X05JKP3VF0","infoCodes":[],"reservationId":69445914235,"success":true}` |
+| **POST** `/panama/rest/dealerxt/{webKey}/appointment/{reservationId}/updateReservationStatus` | `userId=131000920309&locale=en_US&status=CANCELLED&cancelReason=<text>&emailConfirmationReqd=true` (status enum also covers the workflow statuses seen in the ledger: ARRIVED/with advisor/checked-in/... ) | `{"success":true,"message":"The appointment was cancelled successfully"}` |
+| **GET** `/panama/rest/dealerxt/{webKey}/appointment/{reservationId}/details` | - | `appointmentDetail{maintenanceServices[{id,price,dmsOpcode:400T,name,abbreviation,definitionId,shopDurationMins}], ...}` |
+| **GET** `/panama/rest/dealerxt/{webKey}/transportOptions` | - | `transportationTypes[{name:"Drop off vehicle",id:0},{name:"Wait",id:1,attributes:{waiterMaxDurMins:999,...}},{name:"Request a loaner",id:2,...}]` |
+| **GET** `/panama/rest/dealerxt/{webKey}/payment/details` | `startDate,endDate` | `{"success":true}` |
+
+### 6.2 Customer writes (now observed)
+
+| Method + path | request body | response |
+|---|---|---|
+| **POST** `/panama/rest/dealerxt/{webKey}/customer/{userId}/updateCustomer` (path uses the logged-in userId, body carries personId) | JSON: hasNoEmail, noEmailReason, personId, userName (portal email login), password, extId (DMS id), lifecycleState, firstName, lastName, otherName, preferredAdvisorId, valetAllowed, loanerAllowed, isMobileVerified, textConfirmKey, email, phones/address/consent fields, ... | `{"success":true,"customers":{...updated customer...}}` |
+| **POST** `/panama/rest/dealerxt/{webKey}/customer/log/add` | `customerId=58093402870&notes=<text>&eventType=21` (21 = GENERAL; dropdown options GENERAL/INTERNAL/CUSTOMER/SERVICE/PRIORITY NOTE) | `{"success":true}` |
+| **POST** `/panama/rest/dealerxt/{webKey}/customer/logs` | `fromDate=2023-12-22&toDate=2026-12-22&customerId=...&eventType=&page=1&start=0&limit=25` | `activityLogResults[{activityLogId,time,activityType:"CUSTOMER",eventType:"CUST_GENERAL",author:"SHeywood10687",message,dbTime}]` |
+| **GET** `/panama/rest/dealerxt/{webKey}/customer/logs/text/{customerId}` | - | same activityLogResults shape incl. SMS_SEND entries with confirmation codes |
+
+### 6.3 Two-way texting (TWT) / chat host - now observed
+
+The TWT Message Center is a React microfrontend and talks to a separate host, `chatgateway.xtime.com`, with uppercase dealerCode:
+
+| Method + URL | notes |
+|---|---|
+| **GET** `https://login.xtime.app.coxautoinc.com/rest/login/chatEnablement?dealerCode=XTM...&useShard=false` | chat enablement probe at boot |
+| **GET** `https://chatgateway.xtime.com/chatgateway/rest/data/dealer/XTM.../info` | dealer chat info |
+| **GET** `https://chatgateway.xtime.com/chatgateway/rest/data/history?uri=/chat/history/countByCustomer?dealerCode=XTM...` | unread counts per customer |
+| **GET** `https://chatgateway.xtime.com/chatgateway/rest/roster/users?dealerCode=XTM...` | advisor roster |
+| **GET** `https://chatgateway.xtime.com/chatgateway/rest/data/dealer/XTM.../get_ooo_users` | out-of-office users |
+| **POST** `https://chatgateway.xtime.com/chatgateway/rest/data/history?uri=/chat/history/pages?dealerCode=XTM...` | body `{"context":{"CUST_ID":58093404513,"DEALER_CODE":"XTM..."},"days":5,"includeNotification":true,"chatType":"customerChat"}` (CORS preflight OPTIONS seen) |
+
+Message Center header also had a "Change status" dialog (Change employee status / Set status away / Assign delegate) - not saved, so that write call stays [STATIC].
+
+### 6.4 Counts after second pass
+
+- Observed distinct method+path templates: **47 (first pass) + 15 (second pass) = 62**.
+- Routes confirmed live: **18 of 30** (added twt_dashboard, addnotes, editcustomer; earlier 15).
