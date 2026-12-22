@@ -410,5 +410,25 @@ Message Center header also had a "Change status" dialog (Change employee status 
 
 ### 6.4 Counts after second pass
 
-- Observed distinct method+path templates: **47 (first pass) + 15 (second pass) = 62**.
-- Routes confirmed live: **18 of 30** (added twt_dashboard, addnotes, editcustomer; earlier 15).
+- Observed distinct method+path templates: **47 (first pass) + 15 (second pass) + 10 (third pass) = 72**.
+- Routes confirmed live: **23 of 30** after the third pass (added release_notes, callList, agentCallList, performance, bdcMgmt).
+
+## 7. Third-pass observed calls (Dec 22, 2026 - router-driven)
+
+The SPA router can be driven programmatically from the page console:
+`DP.Instance.controllers` (a Collection, `.getRange()`) -> the `DP.controller.Router` instance -> `routeTo('<route>')()`. The hash stays `#DP`, and this bypasses normal UI entry checks (views threw `Cannot read properties of null (reading 'addCls')` after their data calls fired), but the data calls prove the endpoints below. All paths are on `x5.xtime.app.coxautoinc.com/panama/rest`.
+
+| Method + path | request | response sample |
+|---|---|---|
+| **GET** `/releasenotes/product/Schedule/all` | - | `{"data":[],"statusCode":0,"success":true}` (Update History screen) |
+| **GET** `/outbound/dealerCode/{DEALER}/programs/categories` | - | (no response recorded) |
+| **GET** `/outbound/dealerCode/{DEALER}/programs/stats` | - | Spring pagination shape: `{"content":[],"number":0,"size":10,"totalElements":0,"pageable":{...}}` |
+| **GET** `/outbound/dealerCode/{DEALER}/assignedAgents` | - | HTTP 500 HTML (server error at time of capture) |
+| **POST** `/outbound/getOutboundPerformanceDashboard/{DEALER}/{fromDate}/{toDate}` | JSON `{"promotionCodeList":[]}` | `{"map":{"dealerMetrics":{"roRevenueCustomerPay":0,"roCountCustomerPay":0,"avgDollarCustomerPay":0,...}}}` |
+| **POST** `/outbound/getEligiblePromotionForDashboard/{DEALER}` | JSON `{"channel":"CALL_CENTER","startDate":"MM/dd/yyyy","endDate":"MM/dd/yyyy"}` | `{"success":true}` |
+| **GET** `/outbound/getBDCPerformaceReport/{DEALER}/?startDate=&endDate=` | - | `{"map":{"endDate":"...","reportData":{"agentStats":[],"columnData":[{"total":0.0,"average":0.0,"categoryName":"apptCreatedCount"},...]}}}` |
+| **GET** `/outbound/team/getAgentList/{DEALER}?includeDefault=Y&includeInactive=true` | - | `{"list":[{"id":93014108456,"firstName":"AMY","lastName":"BUELT","fullName":"AMY BUELT",...}]}` |
+| **GET** `/outbound/dealerCode/{DEALER}/tasks/taskStatus` | - | `[{"id":1,"description":"New","rank":1,"channelStatus":"UNPROCESSED",...}]` |
+| **GET** `/outbound/dealerCode/{DEALER}/tasks/workStatus` | - | `[{"id":1,"type":"NEW","description":"New"},...]` |
+
+Notes: the outbound namespace uses the UPPERCASE dealer code (`XTM...`), directly after `dealerCode/` in some paths and as a path segment after outbound/ in others (mixed, exactly as observed). Route coverage after this pass: 23 of 30 routes confirmed live (release_notes, callList, agentCallList, performance, bdcMgmt added); still storage/static-only: ro, callListDetails, convertlead, addvehicle, login, logout.
