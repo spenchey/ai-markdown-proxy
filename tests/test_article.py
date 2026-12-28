@@ -26,6 +26,8 @@ QUERY_TOKENS = {
     "used-car-maintenance-mileage": "maintenance",
 }
 
+GROUP_TRIM_CANONICAL = "https://www.motorinnautogroup.com/vehicle-trim-levels-explained"
+
 FORBIDDEN_CHROME_MARKERS = ("dealerOnTrack", "typekit", "cdn.dealershipinc")
 
 
@@ -66,7 +68,7 @@ class ArticleHostMembershipTests(unittest.TestCase):
                 self.assertEqual(soup.title.get_text(strip=True), record["title"], (slug, host))
                 self.assertEqual(
                     soup.find("link", rel="canonical")["href"],
-                    f"https://{host}/articles/{slug}",
+                    GROUP_TRIM_CANONICAL if slug == "trim-levels-explained" else f"https://{host}/articles/{slug}",
                     (slug, host),
                 )
                 schemas = soup.find_all("script", type="application/ld+json")
@@ -121,10 +123,9 @@ class ArticleHostMembershipTests(unittest.TestCase):
                     "feed.json": self.client.get("/feed.json", headers={"Host": host}).get_data(as_text=True),
                 }
                 for name, body in outputs.items():
-                    if allowed:
-                        self.assertIn(path if name == "sitemap.html" else url, body, (slug, host, name))
-                    else:
-                        self.assertNotIn(url, body, (slug, host, name))
+                    listed = allowed and (slug != "trim-levels-explained" or name != "sitemap.xml")
+                    link = path if name == "sitemap.html" else url
+                    self.assertEqual(link in body, listed, (slug, host, name))
                 links_slug = {
                     "motorinnautogroup": "motorinnautogroup",
                     "motorinntoyota": "motorinntoyotaofcarroll",
@@ -135,6 +136,28 @@ class ArticleHostMembershipTests(unittest.TestCase):
                     self.assertIn(url, links_page, (slug, host))
                 else:
                     self.assertNotIn(url, links_page, (slug, host))
+
+    def test_approved_main_pages_listed_once_on_group_mirror_only(self) -> None:
+        paths = ("/used-suvs.md", "/used-trucks.md", "/vehicle-trim-levels-explained.md")
+        for host, site_key in HOSTS:
+            headers = {"Host": host}
+            sitemap = self.client.get("/sitemap.xml", headers=headers).get_data(as_text=True)
+            llms = self.client.get("/llms.txt", headers=headers).get_data(as_text=True)
+            expected_count = int(site_key == "motorinnautogroup")
+            for path in paths:
+                url = f"https://{host}{path}"
+                self.assertEqual(sitemap.count(f"<loc>{url}</loc>"), expected_count, (host, path))
+                self.assertEqual(llms.count(f"]({url})"), expected_count, (host, path))
+                if not expected_count:
+                    self.assertNotIn(path, sitemap, (host, path))
+                    self.assertNotIn(path, llms, (host, path))
+            inventory_url = f"https://{host}/used-inventory.md"
+            self.assertEqual(sitemap.count(f"<loc>{inventory_url}</loc>"), 1, host)
+            self.assertEqual(llms.count(f"]({inventory_url})"), 1, host)
+            with patch.object(server, "fetch_page", return_value="<html><body><main>Home</main></body></html>"):
+                home = self.client.get("/", headers=headers)
+            self.assertEqual(home.status_code, 200, host)
+            self.assertEqual(home.headers.get("X-Robots-Tag"), "noindex, follow", host)
 
     def test_hub_footer_links_use_filtered_catalog(self) -> None:
         for host, site_key in HOSTS:

@@ -191,6 +191,13 @@ DISCOVERY_PATHS = (
     "/.well-known/mcp.json",
     "/sitemap.html",
 )
+APPROVED_MAIN_PAGES = {
+    "motorinnautogroup": {
+        "/used-suvs.md": "Used SUVs",
+        "/used-trucks.md": "Used trucks",
+        "/vehicle-trim-levels-explained.md": "Vehicle trim levels explained",
+    },
+}
 AGENT_QUERY_EXAMPLES = (
     "/llms?query=service&limit=3",
     "/llms/json?query=service&limit=3",
@@ -966,6 +973,13 @@ def content_manifest_generated_at() -> str | None:
 
 def llms_content(site: Site, filename: str) -> str:
     body = static_content(site, filename).rstrip()
+    approved_pages = APPROVED_MAIN_PAGES.get(site.key, {})
+    if filename == "llms.txt" and approved_pages:
+        links = "\n".join(
+            f"- [{title}](https://{site.ai_host}{path})"
+            for path, title in approved_pages.items()
+        )
+        body = f"{body}\n\n## Approved main-site pages\n\n{links}"
     markdown_url = f"https://{site.ai_host}/llms?query=service&limit=3"
     json_url = f"https://{site.ai_host}/llms/json?query=service&limit=3"
     nudge = (
@@ -1695,6 +1709,7 @@ def article_catalog() -> tuple[dict[str, str], ...]:
         {
             "slug": "trim-levels-explained",
             "sites": ("motorinnautogroup",),
+            "canonical_path": "/vehicle-trim-levels-explained",
             "title": "Vehicle Trim Levels Explained for Cars and Trucks Guide",
             "description": (
                 "Learn what a vehicle trim level means, how trims differ from models and packages, and how to compare "
@@ -1747,7 +1762,8 @@ def _article_catalog_sections(site: Site) -> str:
 
 def _article_page_html(site: Site, record: dict[str, str]) -> str:
     source = BeautifulSoup((ARTICLE_ROOT / f"{record['slug']}.html").read_text(encoding="utf-8"), "html.parser")
-    article_url = article_href(site, record["slug"])
+    canonical_path = record.get("canonical_path")
+    canonical_url = f"{site.base_url}{canonical_path}" if canonical_path else article_href(site, record["slug"])
     for anchor in source.find_all("a"):
         href = anchor.get("href")
         if not href:
@@ -1781,7 +1797,7 @@ def _article_page_html(site: Site, record: dict[str, str]) -> str:
         },
         "datePublished": record["published"],
         "dateModified": record["published"],
-        "mainEntityOfPage": article_url,
+        "mainEntityOfPage": canonical_url,
         "isAccessibleForFree": True,
     }
     return f"""<!doctype html>
@@ -1792,7 +1808,7 @@ def _article_page_html(site: Site, record: dict[str, str]) -> str:
     <title>{html.escape(record['title'])}</title>
     <meta name="description" content="{html.escape(record['description'])}">
     <meta name="robots" content="index,follow">
-    <link rel="canonical" href="{html.escape(article_url)}">
+    <link rel="canonical" href="{html.escape(canonical_url)}">
     <script type="application/ld+json">{json.dumps(page_schema, ensure_ascii=False)}</script>
   </head>
   <body>
@@ -1882,7 +1898,18 @@ def inject_related_links(page_html: str, site: Site, source_path: str) -> str:
 
 def sitemap_xml(site: Site) -> str:
     answer_slugs = [f"/answers/{page.slug}" for page in load_answer_pages()[0] if site.key in page.dealer_keys]
-    eligible_paths = list(DISCOVERY_PATHS) + list(AGENT_QUERY_EXAMPLES) + answer_slugs + list(article_site_paths(site))
+    article_paths = [
+        f"/articles/{record['slug']}"
+        for record in article_catalog_for_site(site)
+        if not record.get("canonical_path")
+    ]
+    eligible_paths = (
+        *DISCOVERY_PATHS,
+        *AGENT_QUERY_EXAMPLES,
+        *APPROVED_MAIN_PAGES.get(site.key, {}),
+        *answer_slugs,
+        *article_paths,
+    )
     urls = "\n".join(
         f"  <url><loc>{html.escape(f'https://{site.ai_host}{path}')}</loc></url>"
         for path in eligible_paths
