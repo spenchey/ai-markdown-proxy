@@ -138,7 +138,7 @@ class ArticleHostMembershipTests(unittest.TestCase):
                     self.assertNotIn(url, links_page, (slug, host))
 
     def test_approved_main_pages_listed_once_on_group_mirror_only(self) -> None:
-        paths = ("/used-suvs.md", "/used-trucks.md", "/vehicle-trim-levels-explained.md")
+        paths = ("/used-suvs", "/used-trucks", "/vehicle-trim-levels-explained", "/oil-change-carroll-iowa.html")
         for host, site_key in HOSTS:
             headers = {"Host": host}
             sitemap = self.client.get("/sitemap.xml", headers=headers).get_data(as_text=True)
@@ -149,8 +149,8 @@ class ArticleHostMembershipTests(unittest.TestCase):
                 self.assertEqual(sitemap.count(f"<loc>{url}</loc>"), expected_count, (host, path))
                 self.assertEqual(llms.count(f"]({url})"), expected_count, (host, path))
                 if not expected_count:
-                    self.assertNotIn(path, sitemap, (host, path))
-                    self.assertNotIn(path, llms, (host, path))
+                    self.assertNotIn(f"{path}</loc>", sitemap, (host, path))
+                    self.assertNotIn(f"{path})", llms, (host, path))
             inventory_url = f"https://{host}/used-inventory.md"
             self.assertEqual(sitemap.count(f"<loc>{inventory_url}</loc>"), 1, host)
             self.assertEqual(llms.count(f"]({inventory_url})"), 1, host)
@@ -158,6 +158,21 @@ class ArticleHostMembershipTests(unittest.TestCase):
                 home = self.client.get("/", headers=headers)
             self.assertEqual(home.status_code, 200, host)
             self.assertEqual(home.headers.get("X-Robots-Tag"), "noindex, follow", host)
+
+    def test_approved_main_pages_serve_same_path_on_group_mirror(self) -> None:
+        main_html = (
+            '<html><head><link rel="canonical" href="https://www.motorinnautogroup.com/oil-change-carroll-iowa.html"/></head>'
+            "<body><main>Oil change</main></body></html>"
+        )
+        with patch.object(server, "fetch_page", return_value=main_html):
+            page = self.client.get("/oil-change-carroll-iowa.html", headers={"Host": "ai.motorinnautogroup.com", "User-Agent": "GPTBot/1.2"})
+            other = self.client.get("/oil-change-carroll-iowa.html", headers={"Host": "ai.motorinntoyotaofcarroll.com"})
+            markdown = self.client.get("/oil-change-carroll-iowa.html.md", headers={"Host": "ai.motorinnautogroup.com"})
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("text/html", page.content_type)
+        self.assertIn('href="https://www.motorinnautogroup.com/oil-change-carroll-iowa.html"', page.get_data(as_text=True))
+        self.assertEqual(other.status_code, 302)
+        self.assertEqual(markdown.status_code, 200)
 
     def test_hub_footer_links_use_filtered_catalog(self) -> None:
         for host, site_key in HOSTS:
