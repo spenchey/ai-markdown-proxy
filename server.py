@@ -196,7 +196,7 @@ APPROVED_MAIN_PAGES = {
         "/used-suvs.md": "Used SUVs",
         "/used-trucks.md": "Used trucks",
         "/vehicle-trim-levels-explained.md": "Vehicle trim levels explained",
-        "/oil-change-carroll-iowa.md": "Oil change in Carroll, Iowa",
+        "/oil-change-carroll-iowa.html.md": "Oil change in Carroll, Iowa",
     },
 }
 AGENT_QUERY_EXAMPLES = (
