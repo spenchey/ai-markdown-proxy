@@ -193,10 +193,10 @@ DISCOVERY_PATHS = (
 )
 APPROVED_MAIN_PAGES = {
     "motorinnautogroup": {
-        "/used-suvs.md": "Used SUVs",
-        "/used-trucks.md": "Used trucks",
-        "/vehicle-trim-levels-explained.md": "Vehicle trim levels explained",
-        "/oil-change-carroll-iowa.html.md": "Oil change in Carroll, Iowa",
+        "/used-suvs": "Used SUVs",
+        "/used-trucks": "Used trucks",
+        "/vehicle-trim-levels-explained": "Vehicle trim levels explained",
+        "/oil-change-carroll-iowa.html": "Oil change in Carroll, Iowa",
     },
 }
 AGENT_QUERY_EXAMPLES = (
@@ -3117,7 +3117,8 @@ def serve_static_or_proxy(filename: str) -> Response:
     source_url = canonical_url(site, source_path)
     if not wants_markdown:
         html_records = related_link_records(site, source_path)
-        if html_records or ("/" + source_path.lstrip("/")) in SEO_HTML_PATHS:
+        normalized_source = "/" + source_path.lstrip("/")
+        if html_records or normalized_source in SEO_HTML_PATHS or normalized_source in APPROVED_MAIN_PAGES.get(site.key, {}):
             upstream_alias = ("/" + source_path.lstrip("/"))
             alias_map = SEO_UPSTREAM_ALIASES.get(upstream_alias, {})
             alias_target = alias_map.get(site.key)
